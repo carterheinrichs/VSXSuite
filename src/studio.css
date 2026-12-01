@@ -1,0 +1,394 @@
+/* Stitch studio: native app controls, with the exported Material palette. */
+body[data-revision="3"] {
+  --studio-surface: #1d1b1fe8;
+  --studio-border: #4a454f;
+  --studio-primary: #ecd7ff;
+  color: #e7e0e7;
+  background: #151217;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+body[data-revision="3"] > header {
+  inset: calc(16px + env(safe-area-inset-top, 0px)) 16px auto;
+  min-height: 64px;
+  padding: 12px 20px;
+  border: 1px solid var(--studio-border);
+  border-radius: 20px;
+  background: var(--studio-surface);
+  backdrop-filter: blur(20px);
+  z-index: 5;
+  pointer-events: auto;
+  flex-wrap: nowrap;
+}
+body[data-revision="3"] .brand {
+  font-size: 27px;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+body[data-revision="3"] .brand span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  margin-left: 5px;
+  color: #cdc3d0;
+}
+body[data-revision="3"] .view-actions {
+  gap: 8px;
+}
+body[data-revision="3"] button,
+body[data-revision="3"] select {
+  color: #e7e0e7;
+  background: #2c292e;
+  border: 1px solid var(--studio-border);
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-revision="3"] button:hover:not(:disabled) {
+  background: #3b383d;
+}
+body[data-revision="3"] button.primary,
+body[data-revision="3"] #play {
+  background: var(--studio-primary);
+  color: #3f2160;
+  border-color: transparent;
+}
+body[data-revision="3"] button.primary:hover,
+body[data-revision="3"] #play:hover {
+  background: #d8b4fe;
+}
+body[data-revision="3"] :is(button, a, input, select):focus-visible {
+  outline: 2px solid #ecd7ff;
+  outline-offset: 3px;
+}
+body[data-revision="3"] :is(#left-panels, #right-panels) {
+  position: fixed;
+  top: calc(96px + env(safe-area-inset-top, 0px));
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px));
+  width: clamp(280px, 23vw, 340px);
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a454f transparent;
+  z-index: 3;
+}
+body[data-revision="3"] #left-panels {
+  left: 16px;
+}
+body[data-revision="3"] #right-panels {
+  right: 16px;
+}
+body[data-revision="3"] :is(#catalog, #library, #rack, #queue) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 60px;
+  height: auto;
+  max-height: none;
+  flex: 0 0 auto;
+  padding: 16px;
+  border: 1px solid var(--studio-border);
+  border-radius: 16px;
+  background: var(--studio-surface);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 28px #0002;
+  color: #e7e0e7;
+}
+body[data-revision="3"] #library:not(.is-collapsed) {
+  height: min(430px, 48dvh);
+  top: auto;
+}
+body[data-revision="3"] #catalog-list {
+  max-height: 35dvh;
+}
+body[data-revision="3"] #queue-list {
+  max-height: 25dvh;
+}
+body[data-revision="3"] #rack {
+  overflow: visible;
+}
+body[data-revision="3"] .panel-heading h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+}
+body[data-revision="3"] .panel-heading small {
+  color: #cdc3d0;
+  background: #373439;
+  border-radius: 20px;
+  padding: 2px 7px;
+  font:
+    11px ui-monospace,
+    monospace;
+}
+body[data-revision="3"] .panel-toggle {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+body[data-revision="3"] #scene-search {
+  background: #211f23;
+  border-color: #4a454f;
+  border-radius: 12px;
+  color: #e7e0e7;
+}
+body[data-revision="3"] .library-tabs {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+body[data-revision="3"] .library-tabs button {
+  font-size: 10px;
+  padding: 6px 10px;
+}
+body[data-revision="3"] .library-tabs button.active {
+  color: #eedcfd;
+  background: #4e415c;
+  border-color: #968e9a;
+}
+body[data-revision="3"] #scene-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+body[data-revision="3"] .scene-card {
+  border-radius: 12px;
+  background: #211f23;
+  padding: 5px;
+  text-align: left;
+}
+body[data-revision="3"] .scene-art {
+  height: 72px;
+  border-radius: 8px;
+}
+body[data-revision="3"] .scene-card strong {
+  font-size: 11px;
+  padding: 7px 4px 2px;
+}
+body[data-revision="3"] .scene-card small {
+  display: block;
+  color: #cdc3d0;
+  font-size: 9px;
+  padding: 0 4px 5px;
+}
+body[data-revision="3"] .scene-card[aria-pressed="true"] {
+  border-color: #ecd7ff;
+  background: #4e415c;
+  box-shadow: 0 0 0 1px #ecd7ff;
+}
+body[data-revision="3"] #rack {
+  --tp-base-background-color: transparent;
+  --tp-base-font-family: "DM Sans", system-ui, sans-serif;
+  --tp-container-background-color: #211f23;
+  --tp-container-background-color-hover: #373439;
+  --tp-container-background-color-active: #4e415c;
+  --tp-container-foreground-color: #e7e0e7;
+  --tp-label-foreground-color: #cdc3d0;
+  --tp-input-background-color: #373439;
+  --tp-input-foreground-color: #ecd7ff;
+  --tp-button-background-color: #4e415c;
+}
+body[data-revision="3"] #rack-controls .tp-fldv_m {
+  border-radius: 6px;
+  background: #373439;
+  color: #ecd7ff;
+}
+body[data-revision="3"] footer {
+  inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  min-height: 90px;
+  padding: 16px 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 1fr) auto;
+  gap: 18px;
+  border: 1px solid var(--studio-border);
+  border-radius: 20px;
+  background: #1d1b1ff2;
+  backdrop-filter: blur(20px);
+  z-index: 5;
+}
+body[data-revision="3"] .transport {
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+body[data-revision="3"] .transport button,
+body[data-revision="3"] .transport select {
+  padding: 9px 12px;
+  font-size: 11px;
+}
+body[data-revision="3"] #source-label {
+  width: 100%;
+  font-size: 10px;
+  color: #cdc3d0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-revision="3"] #seek {
+  accent-color: #ecd7ff;
+}
+body[data-revision="3"] .stats {
+  font-size: 9px;
+  color: #cdc3d0;
+  gap: 10px;
+}
+body[data-revision="3"] dialog {
+  background: #1d1b1f;
+  color: #e7e0e7;
+  border: 1px solid #4a454f;
+  border-radius: 20px;
+}
+body[data-revision="3"] #studio-navigation {
+  display: none;
+}
+body[data-revision="3"].focus-mode
+  :is(#left-panels, #right-panels, #studio-navigation) {
+  display: none;
+}
+body[data-revision="3"].music-page
+  :is(#left-panels, #right-panels, #studio-navigation) {
+  display: none;
+}
+body[data-revision="3"] #music-page :is(#catalog, #queue) {
+  position: static;
+  max-height: none;
+}
+@media (max-width: 1000px) {
+  body[data-revision="3"] .stats {
+    display: none;
+  }
+  body[data-revision="3"] footer {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  body[data-revision="3"] > header {
+    inset: calc(8px + env(safe-area-inset-top, 0px)) 8px auto;
+    min-height: 56px;
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+  body[data-revision="3"] .brand {
+    font-size: 21px;
+  }
+  body[data-revision="3"] .brand span {
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+  body[data-revision="3"] .view-actions {
+    gap: 4px;
+  }
+  body[data-revision="3"] .view-actions :is(button, a) {
+    font-size: 10px;
+    padding: 8px;
+  }
+  body[data-revision="3"] .view-actions #music-open {
+    display: none;
+  }
+  body[data-revision="3"] #fullscreen {
+    display: none;
+  }
+  body[data-revision="3"] :is(#left-panels, #right-panels) {
+    display: contents;
+  }
+  body[data-revision="3"] :is(#catalog, #library, #rack, #queue) {
+    display: none;
+  }
+  body[data-revision="3"]:is(
+      [data-panel="library"],
+      [data-panel="catalog"],
+      [data-panel="rack"],
+      [data-panel="queue"]
+    ):not(.music-page):not(.focus-mode)
+    :is(#library, #catalog, #rack, #queue) {
+    position: fixed;
+    inset: auto 8px calc(168px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: min(350px, calc(100dvh - 260px));
+    min-height: 60px;
+    max-height: none;
+    overflow-y: auto;
+    z-index: 4;
+  }
+  body[data-revision="3"][data-panel="library"] #library,
+  body[data-revision="3"][data-panel="catalog"] #catalog,
+  body[data-revision="3"][data-panel="rack"] #rack,
+  body[data-revision="3"][data-panel="queue"] #queue {
+    display: flex;
+    flex-direction: column;
+  }
+  body[data-revision="3"] #studio-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 5px;
+    gap: 4px;
+    border: 1px solid #4a454f;
+    border-radius: 16px;
+    background: #1d1b1f;
+    z-index: 5;
+  }
+  body[data-revision="3"] #studio-navigation button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    font-size: 11px;
+  }
+  body[data-revision="3"] #studio-navigation button[aria-pressed="true"] {
+    background: #4e415c;
+    color: #eedcfd;
+  }
+  body[data-revision="3"] footer {
+    inset: auto 8px calc(72px + env(safe-area-inset-bottom, 0px));
+    min-height: 84px;
+    padding: 10px 12px;
+    gap: 6px;
+    grid-template-columns: 1fr;
+    border-radius: 16px;
+  }
+  body[data-revision="3"] .transport {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  body[data-revision="3"] #source-label {
+    display: none;
+  }
+  body[data-revision="3"] .transport button,
+  body[data-revision="3"] .transport select {
+    min-height: 36px;
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+  body[data-revision="3"] .timeline {
+    width: 100%;
+  }
+  body[data-revision="3"].music-page footer,
+  body[data-revision="3"].focus-mode footer {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-revision="3"] #music-page :is(#catalog, #queue) {
+    display: flex;
+    height: auto;
+    overflow: visible;
+  }
+  body[data-revision="3"] #music-page {
+    inset: 80px 8px 120px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-revision="3"] * {
+    scroll-behavior: auto;
+    transition-duration: 0s;
+  }
+}
+body[data-revision="3"] .studio-library-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: #ecd7ff;
+  font-size: 12px;
+  text-decoration: none;
+}
+body[data-revision="3"] .studio-library-link:hover { text-decoration: underline; }

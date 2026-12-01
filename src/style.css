@@ -1322,11 +1322,11 @@ img.scene-art {
   display: flex;
   flex-direction: column;
 }
-body:not([data-revision="2"]) #library:not(.is-collapsed) {
+body[data-revision="1"] #library:not(.is-collapsed) {
   top: auto;
   height: calc(100dvh - 380px);
 }
-body:not([data-revision="2"]):has(#catalog.is-collapsed)
+body[data-revision="1"]:has(#catalog.is-collapsed)
   #library:not(.is-collapsed) {
   height: calc(100dvh - 198px);
 }
