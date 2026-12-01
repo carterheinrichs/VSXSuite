@@ -58,6 +58,20 @@ export class AudioEngine {
   context: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
   private output: GainNode | null = null;
+  private outputVolume = 0.65;
+  get volume() {
+    return this.outputVolume;
+  }
+  set volume(value: number) {
+    if (!Number.isFinite(value)) return;
+    this.outputVolume = Math.max(0, Math.min(1, value));
+    if (
+      this.output &&
+      this.sourceKind !== "mic" &&
+      this.sourceKind !== "system"
+    )
+      this.output.gain.value = this.outputVolume;
+  }
   private source: AudioBufferSourceNode | MediaStreamAudioSourceNode | null =
     null;
   private stream: MediaStream | null = null;
@@ -202,7 +216,7 @@ export class AudioEngine {
       this.analyser.fftSize = 1024;
       this.analyser.smoothingTimeConstant = 0.2;
       this.output = this.context.createGain();
-      this.output.gain.value = 0.65;
+      this.output.gain.value = this.outputVolume;
       this.analyser.connect(this.output);
       this.output.connect(this.context.destination);
     }
@@ -291,7 +305,7 @@ export class AudioEngine {
     if (token !== this.generation) return;
     await this.context!.resume();
     this.releaseActiveSource();
-    this.output!.gain.value = 0.65;
+    this.output!.gain.value = this.outputVolume;
     this.startBuffer(buffer, 0, this.mode === "loop");
     this.hasEverLoaded = true;
     this.sourceKind = "file";
@@ -310,7 +324,7 @@ export class AudioEngine {
     if (token !== this.generation) return;
     await this.context!.resume();
     this.releaseActiveSource();
-    this.output!.gain.value = 0.65;
+    this.output!.gain.value = this.outputVolume;
     this.startBuffer(buffer, 0, this.mode === "loop");
     this.hasEverLoaded = true;
     this.sourceKind = "catalog";
@@ -404,7 +418,7 @@ export class AudioEngine {
         Math.sin(phase) * Math.exp(-b * 12) * 0.8 + hat + snare + pad,
       );
     }
-    this.output!.gain.value = 0.65;
+    this.output!.gain.value = this.outputVolume;
     this.startBuffer(buffer, 0, true);
     this.sourceName = "Procedural / 120 BPM";
     this.onStateChange?.();

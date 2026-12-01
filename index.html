@@ -10,7 +10,7 @@
       name="description"
       content="Client-side HDR modular audio visualization suite"
     />
-    <meta name="theme-color" content="#08090f" />
+    <meta name="theme-color" content="#151217" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
@@ -23,12 +23,16 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/studio.css" />
     <title>VSXSuite</title>
   </head>
   <body>
     <script>
-      document.body.dataset.revision =
-        new URLSearchParams(location.search).get("ui") === "1" ? "1" : "2";
+      document.body.dataset.revision = ["1", "2"].includes(
+        new URLSearchParams(location.search).get("ui"),
+      )
+        ? new URLSearchParams(location.search).get("ui")
+        : "3";
     </script>
     <canvas id="stage"></canvas>
     <header>
@@ -168,6 +172,20 @@
         </div>
       </section>
     </div>
+    <nav id="studio-navigation" aria-label="Studio panels" hidden>
+      <button data-panel="library" aria-pressed="true" aria-controls="library">
+        Visualizers
+      </button>
+      <button data-panel="catalog" aria-pressed="false" aria-controls="catalog">
+        Catalog
+      </button>
+      <button data-panel="rack" aria-pressed="false" aria-controls="rack">
+        Controls
+      </button>
+      <button data-panel="queue" aria-pressed="false" aria-controls="queue">
+        Queue
+      </button>
+    </nav>
     <footer>
       <div class="transport">
         <button id="play" aria-label="Play">▶ &nbsp; PLAY</button

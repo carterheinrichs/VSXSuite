@@ -1,0 +1,1467 @@
+@import url("/studio/fonts.css");
+
+/* Figma reference: LP1jqoLSFL4TYFJz3uRDWq, player frames 1:2 and 1:239.
+   Scene previews and track names remain supplied by the live app. */
+body[data-revision="3"] {
+  --studio-surface: #1d1b1fe6;
+  --studio-border: #4a454f;
+  --studio-primary: #ecd7ff;
+  --studio-muted: #cdc3d0;
+  --studio-radius: 20px;
+  --studio-rail: 320px;
+  color: #e7e0e7;
+  background: #100d12;
+  font-family: Ubuntu, system-ui, sans-serif;
+  font-size: 12px;
+}
+body[data-revision="3"] :is(button, select, input) {
+  font: inherit;
+}
+body[data-revision="3"] button,
+body[data-revision="3"] .view-actions a {
+  color: #e7e0e7;
+  background: #2c292e;
+  border: 1px solid var(--studio-border);
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0.3px;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 500;
+  padding: 8px 16px;
+}
+body[data-revision="3"] button:hover:not(:disabled) {
+  background: #3b383d;
+}
+body[data-revision="3"] :is(button.primary, #play) {
+  background: var(--studio-primary);
+  color: #3f2160;
+  border-color: transparent;
+}
+body[data-revision="3"] :is(button.primary, #play):hover:not(:disabled) {
+  background: #d8b4fe;
+}
+body[data-revision="3"] :is(button, a, input, select):focus-visible {
+  outline: 2px solid #ecd7ff;
+  outline-offset: 3px;
+}
+body[data-revision="3"] .studio-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+body[data-revision="3"] > header {
+  inset: calc(16px + env(safe-area-inset-top, 0px)) 16px auto;
+  height: 62px;
+  padding: 12px 16px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: #1d1b1fd9;
+  backdrop-filter: blur(12px);
+  z-index: 5;
+  pointer-events: auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 16px;
+}
+body[data-revision="3"] .brand {
+  font:
+    700 18px/24px "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.45px;
+  white-space: nowrap;
+}
+body[data-revision="3"] .brand span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.1px;
+  margin-left: 4px;
+  color: var(--studio-muted);
+}
+body[data-revision="3"] .view-actions {
+  margin-left: auto;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+body[data-revision="3"] .view-actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  font-size: 12px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+body[data-revision="3"] .view-actions #about-open {
+  padding: 8px;
+  border: 0;
+  background: transparent;
+}
+body[data-revision="3"] .studio-live-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  padding: 4px 12px;
+  border: 1px solid var(--studio-border);
+  border-radius: 999px;
+  background: #211f23cc;
+  color: var(--studio-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-revision="3"] .studio-live-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2dd4bf;
+  flex-shrink: 0;
+}
+body[data-revision="3"] #studio-stage-label {
+  display: none;
+}
+body[data-revision="3"] :is(#left-panels, #right-panels) {
+  position: fixed;
+  top: calc(94px + env(safe-area-inset-top, 0px));
+  bottom: calc(102px + env(safe-area-inset-bottom, 0px));
+  width: var(--studio-rail);
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a454f transparent;
+  z-index: 3;
+}
+body[data-revision="3"] #left-panels {
+  left: 16px;
+}
+body[data-revision="3"] #right-panels {
+  right: 16px;
+}
+body[data-revision="3"] :is(#catalog, #library, #rack, #queue) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 60px;
+  height: auto;
+  max-height: none;
+  flex: 0 0 auto;
+  padding: 16px;
+  border: 1px solid var(--studio-border);
+  border-radius: 16px;
+  background: var(--studio-surface);
+  backdrop-filter: blur(12px);
+  box-shadow: none;
+  color: #e7e0e7;
+}
+body[data-revision="3"] #library:not(.is-collapsed) {
+  height: 383px;
+  top: auto;
+}
+body[data-revision="3"] #library.is-collapsed {
+  height: 60px;
+}
+body[data-revision="3"] #catalog-list {
+  max-height: 300px;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+body[data-revision="3"] #queue-list {
+  max-height: 220px;
+}
+body[data-revision="3"] #rack {
+  overflow: visible;
+}
+body[data-revision="3"] .panel-heading {
+  gap: 8px;
+}
+body[data-revision="3"] .panel-heading h2 {
+  font:
+    600 15px/20px "Space Grotesk",
+    sans-serif;
+  white-space: nowrap;
+}
+body[data-revision="3"] .panel-heading small {
+  color: var(--studio-muted);
+  background: #2c292e;
+  border-radius: 20px;
+  padding: 4px 8px;
+  margin-left: 5px;
+  font:
+    12px/16px "Space Mono",
+    monospace;
+}
+body[data-revision="3"] .panel-toggle {
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+body[data-revision="3"] .studio-settings-link {
+  display: flex;
+  padding: 4px;
+}
+body[data-revision="3"] #rack .panel-toggle {
+  margin-left: auto;
+}
+body[data-revision="3"] #library-content {
+  padding-top: 12px;
+  gap: 12px;
+}
+body[data-revision="3"] #scene-search {
+  width: 100%;
+  flex-shrink: 0;
+  height: 35px;
+  margin: 0;
+  padding: 8px 12px 8px 36px;
+  background: #211f23 url("/studio/search.svg") 12px center no-repeat;
+  border: 1px solid #4a454f;
+  border-radius: 12px;
+  color: #e7e0e7;
+}
+body[data-revision="3"] .library-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+body[data-revision="3"] .library-tabs button {
+  border: 0;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 14px;
+  padding: 4px 12px;
+  background: transparent;
+  color: var(--studio-muted);
+}
+body[data-revision="3"] .library-tabs button.active {
+  color: #eedcfd;
+  background: #4e415c;
+}
+body[data-revision="3"] #scene-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  align-content: start;
+  overflow-y: auto;
+  padding: 1px;
+}
+body[data-revision="3"] .scene-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100px;
+  min-height: 100px;
+  border-radius: 12px;
+  border: 1px solid #4a454f;
+  background: #211f23;
+  padding: 5px;
+  text-align: left;
+  overflow: hidden;
+}
+body[data-revision="3"] .scene-art {
+  display: block;
+  width: 100%;
+  height: 64px;
+  min-height: 64px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+body[data-revision="3"] .scene-card strong {
+  display: block;
+  width: 100%;
+  font:
+    400 12px/16px Ubuntu,
+    sans-serif;
+  padding: 5px 4px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body[data-revision="3"] .scene-card small {
+  display: none;
+}
+body[data-revision="3"] .scene-card[aria-pressed="true"] {
+  border: 2px solid #ecd7ff;
+  padding: 4px;
+  box-shadow: none;
+}
+body[data-revision="3"] .scene-card[aria-pressed="true"] strong {
+  padding-right: 13px;
+}
+body[data-revision="3"] .scene-card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2dd4bf;
+}
+body[data-revision="3"] .catalog-row {
+  position: relative;
+  border: 1px solid #4a454f;
+  border-radius: 12px;
+  background: #211f23;
+  padding: 10px 12px;
+  gap: 8px;
+}
+body[data-revision="3"] .catalog-row:has([aria-pressed="true"]) {
+  border-color: #ecd7ff;
+}
+body[data-revision="3"] .catalog-row[hidden] {
+  display: none;
+}
+body[data-revision="3"] .catalog-track {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  row-gap: 2px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font:
+    400 12px/16px Ubuntu,
+    sans-serif;
+}
+body[data-revision="3"] .catalog-track:hover {
+  color: #ecd7ff;
+  background: transparent;
+}
+body[data-revision="3"] .catalog-track-title {
+  grid-column: 1/-1;
+  font-weight: 400;
+}
+body[data-revision="3"] .catalog-track-runtime,
+body[data-revision="3"] .catalog-track-format {
+  color: var(--studio-muted);
+  font:
+    11px/16px "Space Mono",
+    monospace;
+}
+body[data-revision="3"] .catalog-track-format::before {
+  content: "· ";
+}
+body[data-revision="3"] .queue-icon-button {
+  border-radius: 0;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  font-size: 18px;
+}
+body[data-revision="3"] .studio-track-download {
+  color: var(--studio-muted);
+  text-decoration: none;
+  padding: 8px;
+  font-size: 16px;
+}
+body[data-revision="3"] .studio-library-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  margin-top: 12px;
+  border: 1px solid #4a454f;
+  color: #e7e0e7;
+  background: #2c292e;
+  text-decoration: none;
+  font:
+    500 11px "Space Grotesk",
+    sans-serif;
+}
+body[data-revision="3"] .studio-library-link:hover {
+  background: #373439;
+}
+body[data-revision="3"] #queue-content {
+  margin-top: 12px;
+}
+body[data-revision="3"] .queue-actions {
+  justify-content: flex-end;
+}
+body[data-revision="3"] .queue-actions button {
+  border-radius: 0;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+body[data-revision="3"] .catalog-empty {
+  background: #211f2370;
+  color: var(--studio-muted);
+  border-color: #4a454f;
+  text-align: center;
+  font-size: 12px;
+}
+body[data-revision="3"] #rack {
+  --tp-base-background-color: transparent;
+  --tp-base-font-family: Ubuntu, system-ui, sans-serif;
+  --tp-container-background-color: #211f23;
+  --tp-container-background-color-hover: #373439;
+  --tp-container-background-color-active: #4e415c;
+  --tp-container-foreground-color: #e7e0e7;
+  --tp-label-foreground-color: #cdc3d0;
+  --tp-input-background-color: #373439;
+  --tp-input-foreground-color: #ecd7ff;
+  --tp-button-background-color: #2c292e;
+  --tp-base-font-size: 12px;
+}
+body[data-revision="3"] #rack-controls .tp-fldv {
+  margin-bottom: 6px;
+  border: 1px solid #4a454f;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 8px;
+}
+/* Cards already define the folder boundary; hide Tweakpane's inset guide. */
+body[data-revision="3"] #rack-controls .tp-fldv_i {
+  display: none;
+}
+body[data-revision="3"] #rack-controls .tp-fldv_b {
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font:
+    500 11px "Space Grotesk",
+    sans-serif;
+}
+body[data-revision="3"] #rack-controls .tp-fldv_m {
+  border: 0;
+  background: transparent;
+  color: #cdc3d0;
+}
+body[data-revision="3"] #rack-controls .tp-lblv {
+  min-height: 28px;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_w {
+  display: none;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_l {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 20px;
+  border-radius: 20px;
+  background: #373439;
+  border: 1px solid #4a454f;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_l::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 2px;
+  left: 4px;
+  border-radius: 50%;
+  background: #968e9a;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_l:has(input:checked) {
+  background: #ecd7ff;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_l:has(input:checked)::before {
+  left: 20px;
+  background: #3f2160;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_i {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_l:has(:focus-visible) {
+  outline: 2px solid #ecd7ff;
+  outline-offset: 3px;
+}
+body[data-revision="3"] #rack-controls .tp-ckbv_m {
+  display: none;
+}
+body[data-revision="3"] footer {
+  height: auto;
+  inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  min-height: 66px;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: auto minmax(160px, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: #1d1b1fe6;
+  backdrop-filter: blur(12px);
+  z-index: 5;
+}
+body[data-revision="3"] .transport {
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
+body[data-revision="3"] #play {
+  min-width: 100px;
+  height: 38px;
+  font-size: 13px;
+}
+body[data-revision="3"] #playback-next {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+}
+body[data-revision="3"] #playback-mode {
+  background: #2c292e;
+  border: 1px solid #4a454f;
+  color: #e7e0e7;
+  padding: 8px 10px;
+  border-radius: 999px;
+  max-width: 125px;
+  font-size: 11px;
+}
+body[data-revision="3"] .studio-track {
+  min-width: 0;
+}
+body[data-revision="3"] .studio-track-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+body[data-revision="3"] #source-label {
+  max-width: none;
+  display: block;
+  min-width: 0;
+  color: #e7e0e7;
+  font:
+    600 13px/20px "Space Grotesk",
+    sans-serif;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-revision="3"] .studio-times {
+  flex-shrink: 0;
+  color: #cdc3d0;
+  font:
+    11px/16px "Space Mono",
+    monospace;
+  white-space: nowrap;
+}
+body[data-revision="3"] .timeline {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding-inline: 4px;
+}
+body[data-revision="3"] #seek {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+body[data-revision="3"] #seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #ecd7ff var(--seek-progress, 0%),
+    #4a454f var(--seek-progress, 0%)
+  );
+}
+body[data-revision="3"] #seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: #ecd7ff;
+}
+body[data-revision="3"] #seek::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #4a454f;
+}
+body[data-revision="3"] #seek::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #ecd7ff;
+}
+body[data-revision="3"] #seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #ecd7ff;
+}
+body[data-revision="3"] .stats {
+  display: none;
+}
+body[data-revision="3"] .studio-audio-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+body[data-revision="3"] .studio-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 112px;
+}
+body[data-revision="3"] #studio-volume {
+  width: 88px;
+  min-width: 0;
+  accent-color: #ecd7ff;
+}
+body[data-revision="3"] #file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+body[data-revision="3"] #studio-navigation {
+  display: none;
+}
+body[data-revision="3"] #studio-dock {
+  display: contents;
+}
+body[data-revision="3"] #studio-effects-heading {
+  display: none;
+}
+body[data-revision="3"].focus-mode
+  :is(#left-panels, #right-panels, #studio-navigation) {
+  display: none;
+}
+body[data-revision="3"].music-page
+  :is(
+    #left-panels,
+    #right-panels,
+    #studio-navigation,
+    #studio-now-playing,
+    #studio-stage-label
+  ) {
+  display: none;
+}
+body[data-revision="3"] #studio-track-search {
+  display: none;
+}
+body[data-revision="3"] #music-page {
+  inset: calc(94px + env(safe-area-inset-top, 0px)) 16px
+    calc(102px + env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  align-content: start;
+  align-items: start;
+}
+body[data-revision="3"] #music-page[hidden] {
+  display: none;
+}
+body[data-revision="3"] .studio-source-card {
+  padding: 16px;
+  border: 1px solid #4a454f;
+  border-radius: 20px;
+  background: #1d1b1f;
+}
+body[data-revision="3"] .studio-source-card .eyebrow {
+  display: none;
+}
+body[data-revision="3"] #music-page h1 {
+  font:
+    600 22px/28px "Space Grotesk",
+    sans-serif;
+  letter-spacing: 0;
+  margin: 0 0 8px;
+}
+body[data-revision="3"] #music-page p {
+  color: #cdc3d0;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+body[data-revision="3"] .music-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+body[data-revision="3"] #choose-folder {
+  grid-column: 1/-1;
+}
+body[data-revision="3"] #folder-status {
+  padding: 12px;
+  border: 1px solid #4a454f;
+  border-radius: 12px;
+}
+body[data-revision="3"] #music-catalog-slot {
+  grid-column: 2;
+  grid-row: 1/3;
+  min-width: 0;
+}
+body[data-revision="3"] #music-queue-slot {
+  grid-column: 1;
+  grid-row: 2;
+}
+body[data-revision="3"] #music-page #catalog {
+  margin: 0;
+  min-height: min(620px, 65dvh);
+}
+body[data-revision="3"] #music-page .studio-library-link {
+  display: none;
+}
+body[data-revision="3"] #music-page #studio-track-search {
+  display: block;
+  min-width: 0;
+  width: 180px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid #4a454f;
+  border-radius: 20px;
+  background: #211f23;
+  color: #e7e0e7;
+}
+body[data-revision="3"] #music-page :is(#catalog, #queue) {
+  position: static;
+  height: auto;
+  max-height: none;
+}
+body[data-revision="3"] #music-page #catalog-list {
+  max-height: none;
+}
+body[data-revision="3"] #export-dialog {
+  width: min(512px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 24px;
+  background: #1d1b1f;
+  color: #e7e0e7;
+  border: 1px solid #4a454f;
+  border-radius: 20px;
+}
+body[data-revision="3"] #export-dialog::backdrop {
+  background: #100d12d9;
+  backdrop-filter: blur(8px);
+}
+body[data-revision="3"] #export-dialog .dialog-heading {
+  margin-bottom: 16px;
+  gap: 12px;
+}
+body[data-revision="3"] #export-dialog [data-close] {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 22px;
+  border: 1px solid #4a454f;
+  background: #2c292e;
+}
+body[data-revision="3"] #studio-export-track {
+  max-width: 75%;
+  overflow: hidden;
+}
+body[data-revision="3"] #export-dialog h2 {
+  margin: 0 0 8px;
+  font:
+    700 32px/1.2 "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.5px;
+}
+body[data-revision="3"] #export-dialog p {
+  color: #cdc3d0;
+  font:
+    400 13px/20px Ubuntu,
+    sans-serif;
+}
+body[data-revision="3"] .export-fields {
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px 12px;
+  margin: 16px 0;
+}
+body[data-revision="3"] .studio-export-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font:
+    500 11px "Space Grotesk",
+    sans-serif;
+  letter-spacing: 0.5px;
+  color: #cdc3d0;
+}
+body[data-revision="3"] .export-fields select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #4a454f;
+  border-radius: 12px;
+  background: #2c292e;
+}
+body[data-revision="3"] .export-portrait {
+  padding: 12px;
+  border: 1px solid #4a454f;
+  border-radius: 12px;
+  font-size: 13px;
+}
+body[data-revision="3"] .export-portrait input {
+  accent-color: #ecd7ff;
+}
+body[data-revision="3"] #studio-export-geometry {
+  margin-left: auto;
+  color: #cdc3d0;
+  font:
+    11px "Space Mono",
+    monospace;
+}
+body[data-revision="3"] #export {
+  min-height: 42px;
+}
+body[data-revision="3"] #export-dialog .hint {
+  border-top: 1px solid #4a454f;
+  padding-top: 12px;
+  margin-bottom: 0;
+  color: #cdc3d0 !important;
+}
+/* Dedicated effect view uses the same live canvas and settings bindings. */
+body[data-revision="3"].effects-page
+  :is(header, #left-panels, #library, #studio-navigation) {
+  display: none;
+}
+body[data-revision="3"].effects-page #studio-effects-heading {
+  position: fixed;
+  inset: 16px 16px auto;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 16px;
+  border: 1px solid #4a454f;
+  border-radius: 20px;
+  background: #1d1b1f;
+  z-index: 5;
+}
+body[data-revision="3"] #studio-effects-heading a {
+  color: #ecd7ff;
+  text-decoration: none;
+}
+body[data-revision="3"] #studio-effects-heading h1 {
+  margin: 0;
+  font:
+    600 18px "Space Grotesk",
+    sans-serif;
+  letter-spacing: 0;
+}
+body[data-revision="3"].effects-page #stage {
+  inset: 96px 452px 100px 16px;
+  width: calc(100vw - 468px);
+  height: calc(100dvh - 196px);
+  border: 1px solid #4a454f;
+  border-radius: 20px;
+}
+body[data-revision="3"].effects-page #right-panels {
+  width: 420px;
+}
+body[data-revision="3"].effects-page #rack {
+  min-height: 100%;
+}
+@media (max-width: 1150px) {
+  body[data-revision="3"] {
+    --studio-rail: 280px;
+  }
+  body[data-revision="3"] #studio-now-playing {
+    max-width: 200px;
+  }
+  body[data-revision="3"] .view-actions #fullscreen {
+    display: none;
+  }
+  body[data-revision="3"] footer {
+    gap: 16px;
+  }
+  body[data-revision="3"] #music-page {
+    grid-template-columns: 310px minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  body[data-revision="3"] > header {
+    inset: calc(12px + env(safe-area-inset-top, 0px)) 12px auto;
+    height: 43px;
+    min-height: 43px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  body[data-revision="3"] .brand {
+    font-size: 18px;
+  }
+  body[data-revision="3"] .brand span {
+    font-size: 11px;
+  }
+  body[data-revision="3"] .view-actions {
+    gap: 4px;
+  }
+  body[data-revision="3"] .view-actions :is(button, a) {
+    min-height: 26px;
+    font-size: 11px;
+    padding: 4px 12px;
+  }
+  body[data-revision="3"]
+    .view-actions
+    :is(#music-open, #about-open, #fullscreen) {
+    display: none;
+  }
+  body[data-revision="3"] #studio-now-playing {
+    display: none;
+  }
+  body[data-revision="3"] #studio-stage-label {
+    display: flex;
+    position: fixed;
+    bottom: calc(474px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 48px);
+    z-index: 2;
+  }
+  body[data-revision="3"] :is(#left-panels, #right-panels) {
+    display: contents;
+  }
+  body[data-revision="3"] :is(#catalog, #library, #rack, #queue) {
+    display: none;
+  }
+  body[data-revision="3"]:not(.music-page):not(.effects-page):not(.focus-mode)
+    :is(#library, #catalog, #rack, #queue) {
+    position: fixed;
+    inset: auto 12px calc(152px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: min(310px, calc(100dvh - 270px));
+    min-height: 60px;
+    max-height: none;
+    overflow-y: auto;
+    z-index: 4;
+    padding: 12px;
+  }
+  body[data-revision="3"][data-panel="library"] #library,
+  body[data-revision="3"][data-panel="catalog"] #catalog,
+  body[data-revision="3"][data-panel="rack"] #rack,
+  body[data-revision="3"][data-panel="queue"] #queue {
+    display: flex;
+    flex-direction: column;
+  }
+  body[data-revision="3"] #library-content {
+    gap: 8px;
+    padding-top: 8px;
+  }
+  body[data-revision="3"] #scene-search {
+    height: 30px;
+  }
+  body[data-revision="3"] .library-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  body[data-revision="3"] .library-tabs button {
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  body[data-revision="3"] .panel-heading h2 {
+    font-size: 15px;
+  }
+  body[data-revision="3"] #studio-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid #4a454f;
+    border-radius: 20px;
+    background: #1d1b1ff2;
+    z-index: 5;
+  }
+  body[data-revision="3"] #studio-navigation button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+  body[data-revision="3"] #studio-navigation button[aria-pressed="true"] {
+    background: #4e415c;
+    color: #eedcfd;
+  }
+  body[data-revision="3"] footer {
+    inset: auto 12px calc(80px + env(safe-area-inset-bottom, 0px));
+    min-height: 64px;
+    padding: 8px 12px;
+    gap: 4px 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    border-radius: 20px;
+  }
+  body[data-revision="3"] .transport {
+    gap: 4px;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+  }
+  body[data-revision="3"] #play {
+    min-width: 80px;
+    height: 34px;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  body[data-revision="3"] #playback-next {
+    min-width: 40px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  body[data-revision="3"] .studio-track {
+    display: contents;
+  }
+  body[data-revision="3"] .studio-track-heading {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    min-width: 0;
+    margin: 0;
+  }
+  body[data-revision="3"] #source-label {
+    width: 100%;
+    font:
+      400 12px/16px Ubuntu,
+      sans-serif;
+    text-align: right;
+  }
+  body[data-revision="3"] .studio-times {
+    font-size: 11px;
+  }
+  body[data-revision="3"] .timeline {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  body[data-revision="3"] :is(#playback-mode, .studio-audio-actions) {
+    display: none;
+  }
+  body[data-revision="3"].music-page footer,
+  body[data-revision="3"].focus-mode footer,
+  body[data-revision="3"].effects-page footer {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-revision="3"].music-page #music-page {
+    inset: calc(67px + env(safe-area-inset-top, 0px)) 12px
+      calc(106px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: auto;
+  }
+  body[data-revision="3"]
+    #music-page
+    :is(.studio-source-card, #music-catalog-slot, #music-queue-slot) {
+    width: 100%;
+  }
+  body[data-revision="3"] #music-page h1 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+  body[data-revision="3"] #music-page #catalog {
+    min-height: 0;
+  }
+  body[data-revision="3"] #music-page :is(#catalog, #queue) {
+    display: flex;
+    height: auto;
+    overflow: visible;
+  }
+  body[data-revision="3"] #music-page #studio-track-search {
+    width: 120px;
+  }
+  body[data-revision="3"] #music-page .panel-toggle {
+    display: none;
+  }
+  body[data-revision="3"] #export-dialog {
+    padding: 20px 16px;
+  }
+  body[data-revision="3"] #export-dialog h2 {
+    font-size: 28px;
+    max-width: 270px;
+  }
+  body[data-revision="3"] #studio-export-geometry {
+    font-size: 9px;
+  }
+  body[data-revision="3"].effects-page #studio-effects-heading {
+    inset: 12px 12px auto;
+    height: 54px;
+    gap: 12px;
+  }
+  body[data-revision="3"].effects-page #studio-effects-heading h1 {
+    font-size: 16px;
+  }
+  body[data-revision="3"].effects-page #stage {
+    inset: 78px 12px auto;
+    width: calc(100vw - 24px);
+    height: min(24dvh, 210px);
+  }
+  body[data-revision="3"].effects-page #rack {
+    display: block;
+    position: fixed;
+    inset: calc(90px + min(24dvh, 210px)) 12px
+      calc(106px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+@media (max-height: 600px) and (max-width: 760px) {
+  body[data-revision="3"] #studio-stage-label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-revision="3"] * {
+    scroll-behavior: auto;
+    transition-duration: 0s;
+  }
+}
+/* Explicitly clear inherited card margins so captions fit the 100px presets. */
+body[data-revision="3"] .scene-card strong {
+  margin: 0;
+  flex-shrink: 0;
+}
+body[data-revision="3"].effects-page
+  :is(#library, #left-panels, #studio-navigation) {
+  display: none;
+}
+@media (max-width: 760px) {
+  body[data-revision="3"]:not(.music-page):not(.effects-page):not(.focus-mode)
+    :is(#library, #catalog, #rack, #queue).is-collapsed {
+    height: 60px;
+  }
+  body[data-revision="3"] #music-page .panel-heading {
+    flex-wrap: wrap;
+  }
+  body[data-revision="3"] #music-page #studio-track-search {
+    flex: 1;
+  }
+  body[data-revision="3"] .studio-source-card {
+    width: 100%;
+  }
+  body[data-revision="3"] #music-page .studio-source-card p {
+    max-width: none;
+    width: auto;
+  }
+}
+body[data-revision="3"] .studio-source-tabs,
+body[data-revision="3"] .studio-library-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-top: 12px;
+  border: 1px solid #4a454f;
+  border-radius: 12px;
+  background: #211f23;
+}
+body[data-revision="3"] .studio-source-tabs button,
+body[data-revision="3"] .studio-library-tabs button {
+  flex: 1;
+  padding: 5px 8px;
+  font-size: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+body[data-revision="3"] .studio-source-tabs button[aria-pressed="true"],
+body[data-revision="3"] .studio-library-tabs button[aria-pressed="true"] {
+  background: #4e415c;
+  color: #eedcfd;
+}
+body[data-revision="3"] .studio-track-download {
+  display: none;
+}
+body[data-revision="3"][data-catalog-mode="download"] .studio-track-download {
+  display: block;
+}
+body[data-revision="3"][data-catalog-mode="download"]
+  #catalog-list
+  .queue-icon-button {
+  display: none;
+}
+body[data-revision="3"][data-catalog-mode="download"]
+  #catalog-list
+  .catalog-row[data-local="true"] {
+  display: none;
+}
+body[data-revision="3"] .studio-library-tabs {
+  display: none;
+}
+@media (max-width: 760px) {
+  body[data-revision="3"] .studio-library-tabs {
+    display: flex;
+    width: 100%;
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 20px;
+  }
+  body[data-revision="3"] .studio-library-tabs button {
+    min-height: 30px;
+  }
+  body[data-revision="3"] #music-page .studio-source-tabs {
+    display: none;
+  }
+  body[data-revision="3"].music-page[data-music-panel="queue"]
+    #music-catalog-slot,
+  body[data-revision="3"].music-page:not([data-music-panel="queue"])
+    #music-queue-slot {
+    display: none;
+  }
+}
+body[data-revision="3"] #focus {
+  padding-left: 36px;
+  background-image: url("/studio/hide.svg");
+  background-position: 13px center;
+  background-repeat: no-repeat;
+}
+body[data-revision="3"] #choose-folder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+body[data-revision="3"] #catalog-list .queue-icon-button {
+  font-size: 0;
+  background-image: url("/studio/plus.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+}
+body[data-revision="3"] #catalog-toggle svg,
+body[data-revision="3"] #library-toggle svg {
+  visibility: hidden;
+}
+body[data-revision="3"] #catalog-toggle {
+  background: url("/studio/up.svg") center no-repeat;
+}
+body[data-revision="3"] #library-toggle {
+  background: url("/studio/down.svg") center no-repeat;
+}
+body[data-revision="3"]
+  :is(#catalog-toggle, #library-toggle)[aria-expanded="false"] {
+  transform: rotate(180deg);
+}
+body[data-revision="3"].effects-page #studio-stage-label {
+  display: none;
+}
+@media (max-width: 760px) {
+  body[data-revision="3"].effects-page #right-panels #rack {
+    display: block;
+    position: fixed;
+    inset: calc(90px + min(24dvh, 210px)) 12px
+      calc(106px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+  }
+}
+@media (max-width: 760px) {
+  body[data-revision="3"] #library-content {
+    padding-top: 12px;
+    gap: 12px;
+  }
+}
+@media (max-width: 360px) {
+  body[data-revision="3"] #focus {
+    font-size: 0;
+    width: 32px;
+    min-width: 32px;
+    height: 28px;
+    padding: 0;
+    background-position: center;
+  }
+  body[data-revision="3"] .view-actions {
+    gap: 6px;
+  }
+}
+/* Mobile controls share a bottom anchor instead of independent fixed offsets. */
+@media (max-width: 760px) {
+  body[data-revision="3"]:not(.effects-page) #studio-dock {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  body[data-revision="3"]:not(.effects-page) #studio-dock > * {
+    pointer-events: auto;
+  }
+  body[data-revision="3"]:not(.music-page):not(.effects-page)
+    #studio-dock
+    #studio-stage-label {
+    position: fixed;
+    inset: calc(67px + env(safe-area-inset-top, 0px)) auto auto 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 48px);
+    pointer-events: none;
+  }
+  body[data-revision="3"]:not(.music-page):not(.effects-page):not(.focus-mode)
+    #studio-dock
+    :is(#catalog, #library, #rack, #queue) {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: calc(100% - 24px);
+    margin-inline: 12px;
+    height: min(310px, max(60px, calc(100dvh - 270px)));
+    min-height: 60px;
+    max-height: none;
+    flex: none;
+    overflow-y: auto;
+  }
+  body[data-revision="3"]:not(.music-page):not(.effects-page):not(.focus-mode)
+    #studio-dock
+    :is(#catalog, #library, #rack, #queue).is-collapsed {
+    height: 60px;
+  }
+  body[data-revision="3"]:not(.effects-page) #studio-dock > footer {
+    position: relative;
+    inset: auto;
+    order: 2;
+    width: calc(100% - 24px);
+    margin-inline: 12px;
+    background: #1d1b1f;
+    flex: none;
+  }
+  body[data-revision="3"]:not(.effects-page) #studio-dock > #studio-navigation {
+    position: relative;
+    inset: auto;
+    order: 3;
+    width: 100%;
+    flex: none;
+    background: #1d1b1f;
+    border-radius: 0;
+    border-width: 1px 0 0;
+    padding: 4px max(12px, env(safe-area-inset-right, 0px))
+      calc(4px + env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+  body[data-revision="3"]:is(.music-page, .focus-mode) #studio-dock {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+body[data-revision="3"] #play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+body[data-revision="3"] .playback-icon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  font-size: 0;
+}
+body[data-revision="3"] .playback-icon::before {
+  content: "";
+  position: absolute;
+  inset: 1px 3px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+body[data-revision="3"] #play[aria-label="Pause"] .playback-icon::before {
+  clip-path: none;
+  background: linear-gradient(
+    to right,
+    currentColor 0 4px,
+    transparent 4px 6px,
+    currentColor 6px
+  );
+}
+@media (max-width: 760px) {
+  body[data-revision="3"] #play {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    font-size: 18px;
+  }
+  body[data-revision="3"] #play .playback-label {
+    display: none;
+  }
+}
+/* Fill the canvas behind the floating studio rather than the legacy frame. */
+body[data-revision="3"]:not(.effects-page) #stage {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body[data-revision="3"].music-page .view-actions #visualizer-open {
+  min-height: 26px;
+}
+body[data-revision="3"] #choose-folder .studio-icon {
+  filter: brightness(0.25);
+}
+body[data-revision="3"] .studio-options {
+  display: none;
+  position: relative;
+}
+body[data-revision="3"] .studio-options summary {
+  cursor: pointer;
+  font-size: 11px;
+  padding: 4px;
+}
+body[data-revision="3"] .studio-options-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: 210px;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  background: #211f23;
+  border: 1px solid #968e9a;
+  border-radius: 12px;
+}
+body[data-revision="3"]
+  .studio-options-panel
+  :is(#playback-mode, #about-open, .studio-volume) {
+  display: flex;
+}
+@media (max-width: 1150px) {
+  body[data-revision="3"] .studio-options {
+    display: block;
+  }
+}

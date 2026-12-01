@@ -1,3 +1,4 @@
+import { mountStudioLayout } from "./StudioLayout";
 import {
   readSavedLibrary,
   saveLibrary,
@@ -27,6 +28,7 @@ export type TrackProbeState =
 
 export class ViszSuiteUI {
   private readonly pane: Pane;
+  private updateStudio: (() => void) | undefined;
   private readonly abort = new AbortController();
   private dragDepth = 0;
   private scrubbing = false;
@@ -51,6 +53,7 @@ export class ViszSuiteUI {
     private readonly host: VisualizerHost,
     private readonly audio: AudioEngine,
   ) {
+    this.bindStudioLayout();
     this.pane = new Pane({
       container: document.querySelector("#rack-controls")!,
     });
@@ -575,6 +578,7 @@ export class ViszSuiteUI {
       () => {
         this.scrubbing = true;
         this.elapsed.textContent = this.formatTime(Number(this.seek.value));
+        this.updateSeekProgress();
       },
       { signal },
     );
@@ -664,6 +668,15 @@ export class ViszSuiteUI {
     this.footer.dataset.audioState = this.audio.transportState;
     this.transport();
   }
+  private bindStudioLayout() {
+    if (document.body.dataset.revision === "3") {
+      this.updateStudio = mountStudioLayout(
+        this.host,
+        this.audio,
+        this.abort.signal,
+      );
+    }
+  }
   private bindMusicPage() {
     const signal = this.abort.signal;
     const page = document.querySelector<HTMLElement>("#music-page")!;
@@ -678,6 +691,12 @@ export class ViszSuiteUI {
       document.body.classList.toggle("music-page", music);
       page.hidden = !music;
       if (music) {
+        if (catalog.classList.contains("is-collapsed")) {
+          document.querySelector<HTMLButtonElement>("#catalog-toggle")!.click();
+        }
+        if (queue.classList.contains("is-collapsed")) {
+          document.querySelector<HTMLButtonElement>("#queue-toggle")!.click();
+        }
         document.body.classList.remove("focus-mode");
         const focus = document.querySelector<HTMLButtonElement>("#focus")!;
         focus.textContent = "Hide controls";
@@ -903,6 +922,21 @@ export class ViszSuiteUI {
         this.renderQueue();
       });
       row.append(button, enqueue);
+      if (document.body.dataset.revision === "3") {
+        const format = document.createElement("span");
+        format.className = "catalog-track-format";
+        format.textContent =
+          track.filename.split(".").pop()?.toUpperCase() ?? "Audio";
+        button.append(format);
+        const download = document.createElement("a");
+        download.className = "studio-track-download";
+        download.href = track.url;
+        download.download = track.filename;
+        download.textContent = "Download";
+        row.dataset.local = String(track.url.startsWith("blob:"));
+        download.setAttribute("aria-label", `Download ${track.displayName}`);
+        row.append(download);
+      }
       list.append(row);
       if (!probe) {
         this.catalogProbes.set(track.id, { status: "pending" });
@@ -996,7 +1030,15 @@ export class ViszSuiteUI {
     const whole = Math.max(0, Math.floor(seconds));
     return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
   }
+  private updateSeekProgress() {
+    const progress = Number(this.seek.value) / Number(this.seek.max || 1);
+    this.seek.style.setProperty(
+      "--seek-progress",
+      `${Math.max(0, Math.min(1, progress)) * 100}%`,
+    );
+  }
   private transport() {
+    this.updateStudio?.();
     const audio = this.audio;
     const exporting = this.exporter.active;
     const exportButton = document.querySelector<HTMLButtonElement>("#export")!;
@@ -1009,7 +1051,18 @@ export class ViszSuiteUI {
       document.querySelector<HTMLButtonElement>(`#${id}`)!.disabled =
         !this.queue.length || exporting || this.connectingAudio;
     }
-    this.play.textContent = audio.playing ? "\u2161  PAUSE" : "\u25b6  PLAY";
+    if (document.body.dataset.revision === "3") {
+      const icon = document.createElement("span");
+      icon.className = "playback-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = audio.playing ? "\u2161" : "\u25b6";
+      const label = document.createElement("span");
+      label.className = "playback-label";
+      label.textContent = audio.playing ? "PAUSE" : "PLAY";
+      this.play.replaceChildren(icon, label);
+    } else {
+      this.play.textContent = audio.playing ? "\u2161  PAUSE" : "\u25b6  PLAY";
+    }
     this.play.setAttribute("aria-label", audio.playing ? "Pause" : "Play");
     this.seek.disabled = audio.duration === 0 || exporting;
     this.seek.max = String(audio.duration || 1);
@@ -1027,6 +1080,7 @@ export class ViszSuiteUI {
           this.formatTime(audio.duration),
       );
     }
+    this.updateSeekProgress();
     this.footer.dataset.audioState = this.connectingAudio
       ? "connecting"
       : audio.transportState;
