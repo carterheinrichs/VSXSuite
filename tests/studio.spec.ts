@@ -66,3 +66,98 @@ test("Stitch mobile shows one panel and allows an unobstructed stage", async ({
     ),
   ).toBe(true);
 });
+
+test("Figma routes keep export, library, effects and assets usable across sizes", async ({
+  page,
+}) => {
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 884 });
+    await page.goto("/");
+    await expect(page.locator("[data-scene]")).toHaveCount(35);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `artifacts/figma-player-${width}.png` });
+    await page.locator("#export-open").click();
+    await expect(page.locator("#studio-export-geometry")).toHaveText(
+      "16:9 · 2560×1440",
+    );
+    await page.locator("#export-portrait").check();
+    await expect(page.locator("#studio-export-geometry")).toHaveText(
+      "9:16 · 1440×2560",
+    );
+    await page.screenshot({ path: `artifacts/figma-export-${width}.png` });
+    await page.getByRole("button", { name: "Close export" }).click();
+    await page.evaluate(() => {
+      location.hash = "music";
+    });
+    await expect(page.locator("#music-page #catalog")).toBeVisible();
+    await page
+      .getByRole("searchbox", { name: "Filter tracks" })
+      .fill("no such song");
+    await expect(
+      page.locator("#catalog-list .catalog-row:visible"),
+    ).toHaveCount(0);
+    await page.getByRole("searchbox", { name: "Filter tracks" }).fill("");
+    await expect(
+      page.locator("#catalog-list .catalog-row:visible"),
+    ).toHaveCount(3);
+    await page.screenshot({ path: `artifacts/figma-library-${width}.png` });
+    await page.evaluate(() => {
+      location.hash = "effects";
+    });
+    await expect(page.locator("#rack")).toBeVisible();
+    await expect(page.locator("#studio-effects-heading")).toBeVisible();
+    await expect(page.locator("#library")).toBeHidden();
+    if (width < 760) {
+      const canvas = (await page.locator("#stage").boundingBox())!;
+      const rack = (await page.locator("#rack").boundingBox())!;
+      expect(rack.y).toBeGreaterThanOrEqual(canvas.y + canvas.height);
+    }
+    await page.screenshot({ path: `artifacts/figma-effects-${width}.png` });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const assets = await page.locator("img.studio-icon").evaluateAll((images) =>
+      images.map((image) => ({
+        src: (image as HTMLImageElement).src,
+        loaded:
+          (image as HTMLImageElement).complete &&
+          (image as HTMLImageElement).naturalWidth > 0,
+      })),
+    );
+    expect(assets.every((asset) => asset.loaded)).toBe(true);
+  }
+});
+
+test("studio volume survives source changes without enabling live monitoring", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("[data-scene]")).toHaveCount(35);
+  const result = await page.evaluate(`(async () => {
+    const { AudioEngine } = await import('/src/audio/AudioEngine.ts');
+    const audio = new AudioEngine();
+    audio.volume = 0.23;
+    await audio.synth();
+    const first = audio.output.gain.value;
+    audio.volume = 0;
+    const muted = audio.output.gain.value;
+    audio.sourceKind = 'system';
+    audio.volume = 0.7;
+    const system = audio.output.gain.value;
+    audio.sourceKind = 'mic';
+    audio.volume = 0.8;
+    const mic = audio.output.gain.value;
+    audio.sourceKind = 'synth';
+    await audio.synth();
+    const resumed = audio.output.gain.value;
+    audio.dispose();
+    return { first, muted, system, mic, resumed };
+  })()`);
+  expect(result.first).toBeCloseTo(0.23);
+  expect(result.muted).toBe(0);
+  expect(result.system).toBe(0);
+  expect(result.mic).toBe(0);
+  expect(result.resumed).toBeCloseTo(0.8);
+});

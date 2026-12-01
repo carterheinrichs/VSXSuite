@@ -21,7 +21,7 @@ function wav(seconds = 30) {
   return buffer;
 }
 
-for (const revision of [1, 2]) {
+for (const revision of [1, 2, 3]) {
   test(`local folder and playback survive navigation, revision ${revision}`, async ({
     page,
   }) => {
@@ -58,7 +58,9 @@ for (const revision of [1, 2]) {
         .locator(".catalog-track")
         .filter({ hasText: "First song" })
         .click();
-      await expect(page.locator("#source-label")).toHaveText("FIRST SONG");
+      await expect(page.locator("#source-label")).toHaveText(
+        revision === 3 ? "First song" : "FIRST SONG",
+      );
       await expect(page.locator("footer")).toHaveAttribute(
         "data-audio-state",
         "playing",
@@ -75,7 +77,9 @@ for (const revision of [1, 2]) {
       await page
         .getByRole("button", { name: "Play next", exact: true })
         .click();
-      await expect(page.locator("#source-label")).toHaveText("SECOND SONG");
+      await expect(page.locator("#source-label")).toHaveText(
+        revision === 3 ? "Second song" : "SECOND SONG",
+      );
       await expect(page.locator("#queue-count")).toHaveText("0");
       // Replacing the library must preserve object URLs used by queued songs.
       await page
@@ -85,7 +89,9 @@ for (const revision of [1, 2]) {
       await page
         .getByRole("button", { name: "Play next", exact: true })
         .click();
-      await expect(page.locator("#source-label")).toHaveText("FIRST SONG");
+      await expect(page.locator("#source-label")).toHaveText(
+        revision === 3 ? "First song" : "FIRST SONG",
+      );
       await expect(page.locator("footer")).toHaveAttribute(
         "data-audio-state",
         "playing",
@@ -96,7 +102,7 @@ for (const revision of [1, 2]) {
   });
 }
 
-for (const revision of [1, 2]) {
+for (const revision of [1, 2, 3]) {
   for (const viewport of [
     { width: 320, height: 740 },
     { width: 844, height: 390 },
@@ -104,9 +110,22 @@ for (const revision of [1, 2]) {
     test(`mobile library ${viewport.width}x${viewport.height}, revision ${revision}`, async ({
       page,
     }) => {
+      const openMusicLibrary = async () => {
+        if (revision === 3 && viewport.width <= 760) {
+          if (!(await page.locator("#catalog").isVisible())) {
+            await page
+              .getByRole("navigation", { name: "Studio panels" })
+              .getByRole("button", { name: "Catalog", exact: true })
+              .click();
+          }
+          await page.getByRole("link", { name: "Import local audio" }).click();
+        } else {
+          await page.getByRole("link", { name: "Music library" }).click();
+        }
+      };
       await page.setViewportSize(viewport);
       await page.goto(`/?ui=${revision}`);
-      await page.getByRole("link", { name: "Music library" }).click();
+      await openMusicLibrary();
       const picker = page.waitForEvent("filechooser");
       await page.getByRole("button", { name: "Choose audio files" }).click();
       await (
@@ -154,7 +173,7 @@ for (const revision of [1, 2]) {
         "data-audio-state",
         "playing",
       );
-      await page.getByRole("link", { name: "Music library" }).click();
+      await openMusicLibrary();
       await expect(page.locator("#queue-count")).toHaveText("1");
     });
   }

@@ -1,3 +1,4 @@
+import { mountStudioLayout } from "./StudioLayout";
 import {
   readSavedLibrary,
   saveLibrary,
@@ -27,6 +28,7 @@ export type TrackProbeState =
 
 export class ViszSuiteUI {
   private readonly pane: Pane;
+  private updateStudio: (() => void) | undefined;
   private readonly abort = new AbortController();
   private dragDepth = 0;
   private scrubbing = false;
@@ -666,42 +668,13 @@ export class ViszSuiteUI {
     this.transport();
   }
   private bindStudioLayout() {
-    if (document.body.dataset.revision !== "3") return;
-    const manageLibrary = document.createElement("a");
-    manageLibrary.className = "studio-library-link";
-    manageLibrary.href = "#music";
-    manageLibrary.textContent = "Manage local music ↗";
-    document.querySelector("#catalog-content")!.prepend(manageLibrary);
-    const left = document.createElement("div");
-    left.id = "left-panels";
-    document.querySelector("#catalog")!.before(left);
-    left.append(
-      document.querySelector("#catalog")!,
-      document.querySelector("#queue")!,
-    );
-    document
-      .querySelector("#right-panels")!
-      .prepend(document.querySelector("#library")!);
-    const navigation =
-      document.querySelector<HTMLElement>("#studio-navigation")!;
-    navigation.hidden = false;
-    document.body.dataset.panel = "library";
-    navigation
-      .querySelectorAll<HTMLButtonElement>("[data-panel]")
-      .forEach((button) => {
-        button.addEventListener(
-          "click",
-          () => {
-            const panel = button.dataset.panel!;
-            const open = document.body.dataset.panel !== panel;
-            document.body.dataset.panel = open ? panel : "";
-            navigation.querySelectorAll("button").forEach((tab) => {
-              tab.setAttribute("aria-pressed", String(open && tab === button));
-            });
-          },
-          { signal: this.abort.signal },
-        );
-      });
+    if (document.body.dataset.revision === "3") {
+      this.updateStudio = mountStudioLayout(
+        this.host,
+        this.audio,
+        this.abort.signal,
+      );
+    }
   }
   private bindMusicPage() {
     const signal = this.abort.signal;
@@ -942,6 +915,21 @@ export class ViszSuiteUI {
         this.renderQueue();
       });
       row.append(button, enqueue);
+      if (document.body.dataset.revision === "3") {
+        const format = document.createElement("span");
+        format.className = "catalog-track-format";
+        format.textContent =
+          track.filename.split(".").pop()?.toUpperCase() ?? "Audio";
+        button.append(format);
+        const download = document.createElement("a");
+        download.className = "studio-track-download";
+        download.href = track.url;
+        download.download = track.filename;
+        download.textContent = "Download";
+        row.dataset.local = String(track.url.startsWith("blob:"));
+        download.setAttribute("aria-label", `Download ${track.displayName}`);
+        row.append(download);
+      }
       list.append(row);
       if (!probe) {
         this.catalogProbes.set(track.id, { status: "pending" });
@@ -1036,6 +1024,7 @@ export class ViszSuiteUI {
     return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
   }
   private transport() {
+    this.updateStudio?.();
     const audio = this.audio;
     const exporting = this.exporter.active;
     const exportButton = document.querySelector<HTMLButtonElement>("#export")!;
