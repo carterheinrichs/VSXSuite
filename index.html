@@ -24,9 +24,30 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/studio.css" />
+    <style>
+      /* Keep the static panels out of view until their live layout is mounted. */
+      body[data-startup] > :not(#startup-status):not(#error):not(noscript) {
+        visibility: hidden !important;
+      }
+      #startup-status {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        margin: 0;
+        background: #100d12;
+        color: #ecd7ff;
+        font: 16px system-ui, sans-serif;
+      }
+      #startup-status[hidden] {
+        display: none;
+      }
+    </style>
     <title>VSXSuite</title>
   </head>
-  <body>
+  <body data-startup="loading">
+    <p id="startup-status" role="status">Loading VSXSuite…</p>
+    <noscript>VSXSuite requires JavaScript to run.</noscript>
     <script>
       document.body.dataset.revision = ["1", "2"].includes(
         new URLSearchParams(location.search).get("ui"),

@@ -8,6 +8,8 @@ try {
     audio,
   );
   const ui = new ViszSuiteUI(host, audio);
+  delete document.body.dataset.startup;
+  document.querySelector<HTMLElement>("#startup-status")!.hidden = true;
   window.addEventListener(
     "pagehide",
     () => {
@@ -17,6 +19,8 @@ try {
     { once: true },
   );
 } catch (error) {
+  document.body.dataset.startup = "error";
+  document.querySelector<HTMLElement>("#startup-status")!.hidden = true;
   const element = document.querySelector<HTMLElement>("#error")!;
   element.hidden = false;
   element.textContent =
