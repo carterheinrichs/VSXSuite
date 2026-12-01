@@ -265,7 +265,7 @@ test("mobile dock keeps panels, now playing and the opaque transport together", 
         viewport.height - 12,
       );
       await page
-        .locator(`#${id}-toggle`.replace("library-toggle", "library-toggle"))
+        .locator(`#${id}-toggle`)
         .click();
       await expect(panel).toHaveClass(/is-collapsed/);
       await expect
