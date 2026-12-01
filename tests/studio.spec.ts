@@ -215,7 +215,7 @@ test("library visits expand the catalog and select its mobile section", async ({
   }
 });
 
-test("mobile dock keeps panels, now playing and the opaque transport together", async ({
+test("mobile dock keeps transport below panels and now playing below the header", async ({
   page,
 }) => {
   for (const viewport of [
@@ -228,6 +228,7 @@ test("mobile dock keeps panels, now playing and the opaque transport together", 
     const nav = page.getByRole("navigation", { name: "Studio panels" });
     const badge = page.locator("#studio-stage-label");
     const footer = page.locator("footer");
+    const header = (await page.locator("body > header").boundingBox())!;
     await expect(footer).toHaveCSS("background-color", "rgb(29, 27, 31)");
     const geometry = async () => ({
       badge: (await badge.boundingBox())!,
@@ -253,10 +254,7 @@ test("mobile dock keeps panels, now playing and the opaque transport together", 
       const expanded = await geometry();
       expect(box.y).toBeGreaterThan(67);
       expect(box.y + box.height + 8).toBeCloseTo(expanded.footer.y, 0);
-      expect(expanded.badge.y + expanded.badge.height + 8).toBeCloseTo(
-        box.y,
-        0,
-      );
+      expect(expanded.badge.y).toBeCloseTo(header.y + header.height + 12, 0);
       expect(expanded.footer.y + expanded.footer.height + 8).toBeCloseTo(
         expanded.nav.y,
         0,
@@ -269,24 +267,14 @@ test("mobile dock keeps panels, now playing and the opaque transport together", 
       await expect
         .poll(async () => (await panel.boundingBox())!.height)
         .toBe(60);
-      await expect
-        .poll(async () => (await badge.boundingBox())!.y)
-        .toBeGreaterThan(expanded.badge.y + 100);
       const folded = await geometry();
-      const foldedPanel = (await panel.boundingBox())!;
-      expect(folded.badge.y + folded.badge.height + 8).toBeCloseTo(
-        foldedPanel.y,
-        0,
-      );
+      expect(folded.badge.y).toBeCloseTo(expanded.badge.y, 0);
       expect(folded.footer.y).toBeCloseTo(expanded.footer.y, 0);
       await page.locator(`#${id}-toggle`).click();
       await nav.getByRole("button", { name: label, exact: true }).click();
       await expect(panel).toBeHidden();
       const closed = await geometry();
-      expect(closed.badge.y + closed.badge.height + 8).toBeCloseTo(
-        closed.footer.y,
-        0,
-      );
+      expect(closed.badge.y).toBeCloseTo(expanded.badge.y, 0);
     }
     await nav.getByRole("button", { name: "Controls", exact: true }).click();
     await page.screenshot({

@@ -105,8 +105,8 @@ export function mountStudioLayout(
   element("#export-dialog [data-close]").replaceChildren(icon("close"));
 
   const nav = element("#studio-navigation");
-  // On mobile these controls form one bottom dock. Keeping them in normal
-  // flow lets the badge follow the active panel's expanded/collapsed height.
+  // On mobile the panels and transport share a bottom dock; the now-playing
+  // badge is positioned independently below the header.
   const dock = document.createElement("div");
   dock.id = "studio-dock";
   dock.append(badge, left, element("#right-panels"), footer, nav);

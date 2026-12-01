@@ -1296,12 +1296,10 @@ body[data-revision="3"].effects-page #studio-stage-label {
   body[data-revision="3"]:not(.music-page):not(.effects-page)
     #studio-dock
     #studio-stage-label {
-    position: static;
-    inset: auto;
-    transform: none;
-    align-self: center;
-    order: 0;
-    max-width: calc(100% - 24px);
+    position: fixed;
+    inset: calc(67px + env(safe-area-inset-top, 0px)) auto auto 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 48px);
     pointer-events: none;
   }
   body[data-revision="3"]:not(.music-page):not(.effects-page):not(.focus-mode)
