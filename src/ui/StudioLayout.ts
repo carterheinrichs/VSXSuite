@@ -65,6 +65,7 @@ export function mountStudioLayout(
   badge.id = "studio-stage-label";
   document.body.append(badge);
 
+  const sourceLabel = element("#source-label");
   const footer = element("footer");
   const track = document.createElement("div");
   track.className = "studio-track";
@@ -97,6 +98,35 @@ export function mountStudioLayout(
   );
   volume.append(icon("volume"), slider);
   actions.append(volume, element("#file"));
+  const options = document.createElement("details");
+  options.className = "studio-options";
+  const summary = document.createElement("summary");
+  summary.textContent = "More";
+  const optionsPanel = document.createElement("div");
+  optionsPanel.className = "studio-options-panel";
+  options.append(summary, optionsPanel);
+  element(".view-actions").append(options);
+  const playbackMode = element("#playback-mode");
+  const about = element("#about-open");
+  const modeHome = document.createComment("playback mode home");
+  const aboutHome = document.createComment("about home");
+  playbackMode.before(modeHome);
+  about.before(aboutHome);
+  const compact = matchMedia("(max-width: 1150px)");
+  const mobile = matchMedia("(max-width: 760px)");
+  const arrangeOptions = () => {
+    if (compact.matches) optionsPanel.append(volume);
+    else actions.prepend(volume);
+    if (mobile.matches) optionsPanel.append(playbackMode, about);
+    else {
+      modeHome.after(playbackMode);
+      aboutHome.after(about);
+    }
+    if (!compact.matches) options.open = false;
+  };
+  compact.addEventListener("change", arrangeOptions, { signal });
+  mobile.addEventListener("change", arrangeOptions, { signal });
+  arrangeOptions();
   footer.append(actions);
   element("#file").replaceChildren(icon("open"), "OPEN AUDIO");
   element("#playback-next").replaceChildren(icon("next"));
@@ -192,7 +222,10 @@ export function mountStudioLayout(
     document
       .querySelectorAll<HTMLElement>("#catalog-list .catalog-row")
       .forEach((row) => {
-        row.hidden = !row.textContent?.toLocaleLowerCase().includes(query);
+        row.hidden = !row
+          .querySelector(".catalog-track-title")
+          ?.textContent?.toLocaleLowerCase()
+          .includes(query);
       });
   };
   filter.addEventListener("input", applyFilter, { signal });
@@ -252,6 +285,17 @@ export function mountStudioLayout(
         button.setAttribute("aria-pressed", String(index === 0));
       });
     }
+    if (location.hash !== "#music") {
+      filter.value = "";
+      applyFilter();
+    }
+    if (location.hash === "#effects") {
+      if (element("#rack").classList.contains("is-collapsed"))
+        element<HTMLButtonElement>("#rack-toggle").click();
+      document.body.classList.remove("focus-mode");
+      element("#focus").textContent = "Hide controls";
+      element("#focus").setAttribute("aria-pressed", "false");
+    }
     document.body.classList.toggle(
       "effects-page",
       location.hash === "#effects",
@@ -264,13 +308,16 @@ export function mountStudioLayout(
   window.addEventListener("hashchange", navigate, { signal });
   navigate();
   return () => {
-    const name = audio.hasSource ? audio.sourceName : "Demo beat · press Play";
+    const name =
+      audio.transportState === "idle"
+        ? "Demo beat · press Play"
+        : audio.sourceName;
     const scene =
       host.modules.find((module) => module.id === host.settings.scene)?.name ??
       "";
     title.textContent = `${name} · ${scene}`;
     badge.textContent = `${scene} · ${name}`;
     exportBadge.textContent = name;
-    element("#source-label").textContent = name;
+    sourceLabel.textContent = audio.nowPlayingText;
   };
 }

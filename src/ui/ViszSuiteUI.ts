@@ -694,6 +694,9 @@ export class ViszSuiteUI {
         if (catalog.classList.contains("is-collapsed")) {
           document.querySelector<HTMLButtonElement>("#catalog-toggle")!.click();
         }
+        if (queue.classList.contains("is-collapsed")) {
+          document.querySelector<HTMLButtonElement>("#queue-toggle")!.click();
+        }
         document.body.classList.remove("focus-mode");
         const focus = document.querySelector<HTMLButtonElement>("#focus")!;
         focus.textContent = "Hide controls";

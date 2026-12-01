@@ -8,7 +8,7 @@ test("Stitch desktop keeps live controls and library navigation connected", asyn
   await expect(page.locator("#right-panels [data-scene]")).toHaveCount(35);
   await expect(page.locator("#left-panels #catalog")).toBeVisible();
   await expect(page.locator("#left-panels #queue")).toBeVisible();
-  await page.screenshot({ path: "artifacts/stitch-desktop.png" });
+  await page.screenshot({ path: "test-results/studio/stitch-desktop.png" });
   const left = (await page.locator("#left-panels").boundingBox())!;
   const right = (await page.locator("#right-panels").boundingBox())!;
   expect(left.x + left.width).toBeLessThan(right.x);
@@ -39,7 +39,7 @@ test("Stitch mobile shows one panel and allows an unobstructed stage", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator("[data-scene]")).toHaveCount(35);
-  await page.screenshot({ path: "artifacts/stitch-mobile.png" });
+  await page.screenshot({ path: "test-results/studio/stitch-mobile.png" });
   const nav = page.getByRole("navigation", { name: "Studio panels" });
   for (const [label, id] of [
     ["Catalog", "catalog"],
@@ -75,7 +75,9 @@ test("Figma routes keep export, library, effects and assets usable across sizes"
     await page.goto("/");
     await expect(page.locator("[data-scene]")).toHaveCount(35);
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: `artifacts/figma-player-${width}.png` });
+    await page.screenshot({
+      path: `test-results/studio/figma-player-${width}.png`,
+    });
     await page.locator("#export-open").click();
     await expect(page.locator("#studio-export-geometry")).toHaveText(
       "16:9 · 2560×1440",
@@ -84,7 +86,9 @@ test("Figma routes keep export, library, effects and assets usable across sizes"
     await expect(page.locator("#studio-export-geometry")).toHaveText(
       "9:16 · 1440×2560",
     );
-    await page.screenshot({ path: `artifacts/figma-export-${width}.png` });
+    await page.screenshot({
+      path: `test-results/studio/figma-export-${width}.png`,
+    });
     await page.getByRole("button", { name: "Close export" }).click();
     await page.evaluate(() => {
       location.hash = "music";
@@ -100,7 +104,9 @@ test("Figma routes keep export, library, effects and assets usable across sizes"
     await expect(
       page.locator("#catalog-list .catalog-row:visible"),
     ).toHaveCount(3);
-    await page.screenshot({ path: `artifacts/figma-library-${width}.png` });
+    await page.screenshot({
+      path: `test-results/studio/figma-library-${width}.png`,
+    });
     await page.evaluate(() => {
       location.hash = "effects";
     });
@@ -112,7 +118,9 @@ test("Figma routes keep export, library, effects and assets usable across sizes"
       const rack = (await page.locator("#rack").boundingBox())!;
       expect(rack.y).toBeGreaterThanOrEqual(canvas.y + canvas.height);
     }
-    await page.screenshot({ path: `artifacts/figma-effects-${width}.png` });
+    await page.screenshot({
+      path: `test-results/studio/figma-effects-${width}.png`,
+    });
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -292,7 +300,7 @@ test("mobile dock keeps transport below panels and now playing below the header"
     await page.getByRole("button", { name: "Pause", exact: true }).click();
     await expect(page.locator("#play .playback-icon")).toHaveText("▶");
     await page.screenshot({
-      path: `artifacts/mobile-dock-${viewport.width}.png`,
+      path: `test-results/studio/mobile-dock-${viewport.width}.png`,
     });
   }
 });
@@ -342,7 +350,7 @@ test("preview resolution follows the displayed canvas aspect ratio", async ({
     });
     await matchesCanvas();
     await page.screenshot({
-      path: `artifacts/aspect-correct-preview-${viewport.width}.png`,
+      path: `test-results/studio/aspect-correct-preview-${viewport.width}.png`,
     });
     await page.locator("#studio-effects-heading a").click();
     await matchesCanvas();
@@ -436,7 +444,7 @@ test("export and transport icons are centered and the seek control stays inside 
       );
     }
     await page.screenshot({
-      path: `artifacts/transport-alignment-${width}.png`,
+      path: `test-results/studio/transport-alignment-${width}.png`,
     });
     await page.locator("#export-open").click();
     const button = (await page
@@ -469,4 +477,55 @@ test("export and transport icons are centered and the seek control stays inside 
       });
     }
   }
+});
+
+test("studio navigation clears filters and restores collapsed route panels", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#catalog-list .catalog-row")).toHaveCount(3);
+  await page.locator("#queue-toggle").click();
+  await page.evaluate(() => {
+    location.hash = "music";
+  });
+  await expect(page.locator("#queue-toggle")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  const filter = page.getByRole("searchbox", { name: "Filter tracks" });
+  await filter.fill("download");
+  await expect(page.locator("#catalog-list .catalog-row:visible")).toHaveCount(
+    0,
+  );
+  await page.evaluate(() => {
+    location.hash = "";
+  });
+  await expect(page.locator("#catalog-list .catalog-row:visible")).toHaveCount(
+    3,
+  );
+  await expect(page.locator("#studio-track-search")).toHaveValue("");
+  await page.locator("#rack-toggle").click();
+  await page.locator("#focus").click();
+  await page.evaluate(() => {
+    location.hash = "effects";
+  });
+  await expect(page.locator("body")).not.toHaveClass(/focus-mode/);
+  await expect(page.locator("#rack-toggle")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(page.locator("#rack-controls")).toBeVisible();
+});
+
+test("compact studio keeps volume and mobile controls reachable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/");
+  await page.locator(".studio-options summary").click();
+  await expect(page.locator("#studio-volume")).toBeVisible();
+  await expect(page.locator("#playback-mode")).toBeVisible();
+  await expect(page.locator("#about-open")).toBeVisible();
+  await page.locator(".studio-options summary").click();
+  await expect(page.locator("#scene-search")).toBeVisible();
 });
