@@ -423,6 +423,10 @@ body[data-revision="3"] #rack-controls .tp-fldv {
   overflow: hidden;
   padding: 8px;
 }
+/* Cards already define the folder boundary; hide Tweakpane's inset guide. */
+body[data-revision="3"] #rack-controls .tp-fldv_i {
+  display: none;
+}
 body[data-revision="3"] #rack-controls .tp-fldv_b {
   height: 28px;
   border: 0;

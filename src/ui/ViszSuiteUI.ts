@@ -690,6 +690,9 @@ export class ViszSuiteUI {
       document.body.classList.toggle("music-page", music);
       page.hidden = !music;
       if (music) {
+        if (catalog.classList.contains("is-collapsed")) {
+          document.querySelector<HTMLButtonElement>("#catalog-toggle")!.click();
+        }
         document.body.classList.remove("focus-mode");
         const focus = document.querySelector<HTMLButtonElement>("#focus")!;
         focus.textContent = "Hide controls";

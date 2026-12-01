@@ -239,6 +239,13 @@ export function mountStudioLayout(
   effectsHeader.append(back, h1);
   document.body.append(effectsHeader);
   const navigate = () => {
+    if (location.hash === "#music") {
+      document.body.dataset.musicPanel = "catalog";
+      selectSource("local");
+      libraryTabs.querySelectorAll("button").forEach((button, index) => {
+        button.setAttribute("aria-pressed", String(index === 0));
+      });
+    }
     document.body.classList.toggle(
       "effects-page",
       location.hash === "#effects",

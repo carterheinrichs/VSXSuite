@@ -161,3 +161,56 @@ test("studio volume survives source changes without enabling live monitoring", a
   expect(result.mic).toBe(0);
   expect(result.resumed).toBeCloseTo(0.8);
 });
+
+test("library visits expand the catalog and select its mobile section", async ({
+  page,
+}) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 884 });
+    await page.goto("/");
+    await expect(page.locator("[data-scene]")).toHaveCount(35);
+    if (width < 760) {
+      await page
+        .getByRole("navigation", { name: "Studio panels" })
+        .getByRole("button", { name: "Catalog", exact: true })
+        .click();
+    }
+    await page.locator("#catalog-toggle").click();
+    await expect(page.locator("#catalog-content")).toHaveJSProperty(
+      "inert",
+      true,
+    );
+    await page.evaluate(() => {
+      location.hash = "music";
+    });
+    await expect(page.locator("#catalog-toggle")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(page.locator("#catalog-content")).toHaveJSProperty(
+      "inert",
+      false,
+    );
+    await expect(page.locator("#catalog-list")).toBeVisible();
+    if (width < 760) {
+      await page
+        .getByRole("navigation", { name: "Music library sections" })
+        .getByRole("button", { name: "Queue", exact: true })
+        .click();
+      await expect(page.locator("#music-queue-slot")).toBeVisible();
+    }
+    await page.locator("#visualizer-open").click();
+    await page.evaluate(() => {
+      location.hash = "music";
+    });
+    await expect(page.locator("#catalog-list")).toBeVisible();
+    if (width < 760) {
+      await expect(
+        page
+          .getByRole("navigation", { name: "Music library sections" })
+          .getByRole("button", { name: "Catalog", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#music-queue-slot")).toBeHidden();
+    }
+  }
+});
