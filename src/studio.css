@@ -367,6 +367,37 @@ body[data-revision="3"] .studio-track-download {
   padding: 8px;
   font-size: 16px;
 }
+.music-download-form {
+  display: none;
+}
+body[data-catalog-mode="download"] .music-download-form {
+  display: grid;
+  overflow-y: auto;
+  min-height: 0;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #4e415c;
+}
+.music-download-form input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  color: inherit;
+  background: #211d28;
+  border: 1px solid #756482;
+  border-radius: 4px;
+}
+.music-download-form p,
+.music-download-form a {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.music-download-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 body[data-revision="3"] .studio-library-link {
   display: flex;
   align-items: center;

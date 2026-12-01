@@ -4,3 +4,6 @@ dist/
 
 test-results/
 playwright-report/
+public/vendor/yt-dlp-wasm/
+.wrangler/
+artifacts/worker-dry-run/

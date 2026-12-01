@@ -6,7 +6,7 @@ const PRECACHE_URLS = [
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
-  "/apple-touch-icon.png"
+  "/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -14,7 +14,7 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -26,15 +26,17 @@ self.addEventListener("activate", (event) => {
         Promise.all(
           keys
             .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
+            .map((key) => caches.delete(key)),
+        ),
       )
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
+  // Relayed media is transient; never duplicate it in the offline cache.
+  if (new URL(request.url).pathname.startsWith("/api/")) return;
 
   // Only handle GET requests and http/https schemes
   if (request.method !== "GET" || !request.url.startsWith("http")) {
@@ -58,7 +60,7 @@ self.addEventListener("fetch", (event) => {
           return caches.match(request).then((cached) => {
             return cached || caches.match("/");
           });
-        })
+        }),
     );
     return;
   }
@@ -81,7 +83,7 @@ self.addEventListener("fetch", (event) => {
           .catch(() => cachedResponse);
 
         return cachedResponse || fetchPromise;
-      })
+      }),
     );
   }
 });
