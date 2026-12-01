@@ -119,6 +119,7 @@ export class VisualizerHost {
   private recoveryDelay = 30;
   private selectionVersion = 0;
   private readonly pixelBudget: number;
+  private readonly canvasResizeObserver: ResizeObserver;
   private a: T.WebGLRenderTarget;
   private b: T.WebGLRenderTarget;
   private readonly output: FullscreenPass;
@@ -186,6 +187,12 @@ export class VisualizerHost {
     this.post.init(this.renderer, 1, 1);
     this.resize();
     this.clear();
+    this.canvasResizeObserver = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+        this.resize();
+      }
+    });
+    this.canvasResizeObserver.observe(canvas);
     window.addEventListener("resize", this.resize);
     document.addEventListener("visibilitychange", this.visibility);
     canvas.addEventListener("webglcontextlost", this.contextLost);
@@ -239,8 +246,11 @@ export class VisualizerHost {
     const dpr = this.settings.autoQuality
       ? 1
       : Math.min(window.devicePixelRatio || 1, 2);
-    const viewW = window.innerWidth * dpr;
-    const viewH = window.innerHeight * dpr;
+    // Shader coordinates must match the displayed canvas, including embedded
+    // effect previews. Scaling a viewport-shaped buffer into a card stretches it.
+    // Detached/hidden canvases retain the viewport fallback used by headless hosts.
+    const viewW = (this.canvas.clientWidth || window.innerWidth) * dpr;
+    const viewH = (this.canvas.clientHeight || window.innerHeight) * dpr;
     const budget = this.settings.autoQuality ? this.pixelBudget : 3840 * 2160;
     const scale =
       Math.min(this.settings.quality, Math.sqrt(budget / (viewW * viewH))) *
@@ -426,6 +436,7 @@ export class VisualizerHost {
   }
   dispose() {
     this.syncMode("disposed");
+    this.canvasResizeObserver.disconnect();
     this.setPreparingScene();
     window.removeEventListener("resize", this.resize);
     document.removeEventListener("visibilitychange", this.visibility);

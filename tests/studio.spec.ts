@@ -264,9 +264,7 @@ test("mobile dock keeps panels, now playing and the opaque transport together", 
       expect(expanded.nav.y + expanded.nav.height).toBeLessThanOrEqual(
         viewport.height - 12,
       );
-      await page
-        .locator(`#${id}-toggle`)
-        .click();
+      await page.locator(`#${id}-toggle`).click();
       await expect(panel).toHaveClass(/is-collapsed/);
       await expect
         .poll(async () => (await panel.boundingBox())!.height)
@@ -294,5 +292,57 @@ test("mobile dock keeps panels, now playing and the opaque transport together", 
     await page.screenshot({
       path: `artifacts/mobile-dock-${viewport.width}.png`,
     });
+  }
+});
+
+test("preview resolution follows the displayed canvas aspect ratio", async ({
+  page,
+}) => {
+  const matchesCanvas = async () => {
+    await expect
+      .poll(async () =>
+        page.locator("#stage").evaluate((canvas) => {
+          const stage = canvas as HTMLCanvasElement;
+          // Buffer dimensions are integers and adaptive quality may scale them down.
+          // Allow one pixel of rounding on each axis, not a change in aspect ratio.
+          const expectedWidth =
+            (stage.clientWidth / stage.clientHeight) * stage.height;
+          return (
+            Math.abs(stage.width - expectedWidth) /
+            (1 + stage.clientWidth / stage.clientHeight)
+          );
+        }),
+      )
+      .toBeLessThanOrEqual(1);
+  };
+  for (const viewport of [
+    { width: 1280, height: 884 },
+    { width: 390, height: 884 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await expect(page.locator("[data-scene]")).toHaveCount(35);
+    await matchesCanvas();
+    await page.evaluate(() => {
+      location.hash = "effects";
+    });
+    await expect(page.locator("#studio-effects-heading")).toBeVisible();
+    await matchesCanvas();
+    // A layout-only resize must update the GPU buffer without a window event.
+    await page.locator("#stage").evaluate((canvas) => {
+      canvas.style.width = "300px";
+      canvas.style.height = "300px";
+    });
+    await matchesCanvas();
+    await page.locator("#stage").evaluate((canvas) => {
+      canvas.style.removeProperty("width");
+      canvas.style.removeProperty("height");
+    });
+    await matchesCanvas();
+    await page.screenshot({
+      path: `artifacts/aspect-correct-preview-${viewport.width}.png`,
+    });
+    await page.locator("#studio-effects-heading a").click();
+    await matchesCanvas();
   }
 });
