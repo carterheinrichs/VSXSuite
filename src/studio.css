@@ -587,6 +587,9 @@ body[data-revision="3"] #file {
 body[data-revision="3"] #studio-navigation {
   display: none;
 }
+body[data-revision="3"] #studio-dock {
+  display: contents;
+}
 body[data-revision="3"] #studio-effects-heading {
   display: none;
 }
@@ -1275,4 +1278,70 @@ body[data-revision="3"].effects-page #studio-stage-label {
   body[data-revision="3"] .view-actions {
     gap: 6px;
   }
+}
+/* Mobile controls share a bottom anchor instead of independent fixed offsets. */
+@media (max-width: 760px) {
+  body[data-revision="3"]:not(.effects-page) #studio-dock {
+    position: fixed;
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  body[data-revision="3"]:not(.effects-page) #studio-dock > * {
+    pointer-events: auto;
+  }
+  body[data-revision="3"]:not(.music-page):not(.effects-page)
+    #studio-dock
+    #studio-stage-label {
+    position: static;
+    inset: auto;
+    transform: none;
+    align-self: center;
+    order: 0;
+    max-width: calc(100% - 24px);
+    pointer-events: none;
+  }
+  body[data-revision="3"]:not(.music-page):not(.effects-page):not(.focus-mode)
+    #studio-dock
+    :is(#catalog, #library, #rack, #queue) {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: 100%;
+    height: min(310px, max(60px, calc(100dvh - 270px)));
+    min-height: 60px;
+    max-height: none;
+    flex: none;
+    overflow-y: auto;
+  }
+  body[data-revision="3"]:not(.music-page):not(.effects-page):not(.focus-mode)
+    #studio-dock
+    :is(#catalog, #library, #rack, #queue).is-collapsed {
+    height: 60px;
+  }
+  body[data-revision="3"]:not(.effects-page) #studio-dock > footer {
+    position: relative;
+    inset: auto;
+    order: 2;
+    width: 100%;
+    background: #1d1b1f;
+    flex: none;
+  }
+  body[data-revision="3"]:not(.effects-page) #studio-dock > #studio-navigation {
+    position: relative;
+    inset: auto;
+    order: 3;
+    width: 100%;
+    flex: none;
+    background: #1d1b1f;
+  }
+}
+/* Fill the canvas behind the floating studio rather than the legacy frame. */
+body[data-revision="3"]:not(.effects-page) #stage {
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }

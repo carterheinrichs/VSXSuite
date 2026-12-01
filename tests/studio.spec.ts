@@ -214,3 +214,85 @@ test("library visits expand the catalog and select its mobile section", async ({
     }
   }
 });
+
+test("mobile dock keeps panels, now playing and the opaque transport together", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 412, height: 924 },
+    { width: 320, height: 740 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await expect(page.locator("[data-scene]")).toHaveCount(35);
+    const nav = page.getByRole("navigation", { name: "Studio panels" });
+    const badge = page.locator("#studio-stage-label");
+    const footer = page.locator("footer");
+    await expect(footer).toHaveCSS("background-color", "rgb(29, 27, 31)");
+    const geometry = async () => ({
+      badge: (await badge.boundingBox())!,
+      footer: (await footer.boundingBox())!,
+      nav: (await nav.boundingBox())!,
+    });
+    for (const [label, id] of [
+      ["Visualizers", "library"],
+      ["Controls", "rack"],
+      ["Catalog", "catalog"],
+      ["Queue", "queue"],
+    ]) {
+      if (
+        (await nav
+          .getByRole("button", { name: label, exact: true })
+          .getAttribute("aria-pressed")) !== "true"
+      ) {
+        await nav.getByRole("button", { name: label, exact: true }).click();
+      }
+      const panel = page.locator(`#${id}`);
+      await expect(panel).toBeVisible();
+      const box = (await panel.boundingBox())!;
+      const expanded = await geometry();
+      expect(box.y).toBeGreaterThan(67);
+      expect(box.y + box.height + 8).toBeCloseTo(expanded.footer.y, 0);
+      expect(expanded.badge.y + expanded.badge.height + 8).toBeCloseTo(
+        box.y,
+        0,
+      );
+      expect(expanded.footer.y + expanded.footer.height + 8).toBeCloseTo(
+        expanded.nav.y,
+        0,
+      );
+      expect(expanded.nav.y + expanded.nav.height).toBeLessThanOrEqual(
+        viewport.height - 12,
+      );
+      await page
+        .locator(`#${id}-toggle`.replace("library-toggle", "library-toggle"))
+        .click();
+      await expect(panel).toHaveClass(/is-collapsed/);
+      await expect
+        .poll(async () => (await panel.boundingBox())!.height)
+        .toBe(60);
+      await expect
+        .poll(async () => (await badge.boundingBox())!.y)
+        .toBeGreaterThan(expanded.badge.y + 100);
+      const folded = await geometry();
+      const foldedPanel = (await panel.boundingBox())!;
+      expect(folded.badge.y + folded.badge.height + 8).toBeCloseTo(
+        foldedPanel.y,
+        0,
+      );
+      expect(folded.footer.y).toBeCloseTo(expanded.footer.y, 0);
+      await page.locator(`#${id}-toggle`).click();
+      await nav.getByRole("button", { name: label, exact: true }).click();
+      await expect(panel).toBeHidden();
+      const closed = await geometry();
+      expect(closed.badge.y + closed.badge.height + 8).toBeCloseTo(
+        closed.footer.y,
+        0,
+      );
+    }
+    await nav.getByRole("button", { name: "Controls", exact: true }).click();
+    await page.screenshot({
+      path: `artifacts/mobile-dock-${viewport.width}.png`,
+    });
+  }
+});
