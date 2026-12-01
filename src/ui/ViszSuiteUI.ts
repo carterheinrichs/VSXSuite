@@ -578,6 +578,7 @@ export class ViszSuiteUI {
       () => {
         this.scrubbing = true;
         this.elapsed.textContent = this.formatTime(Number(this.seek.value));
+        this.updateSeekProgress();
       },
       { signal },
     );
@@ -1026,6 +1027,13 @@ export class ViszSuiteUI {
     const whole = Math.max(0, Math.floor(seconds));
     return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
   }
+  private updateSeekProgress() {
+    const progress = Number(this.seek.value) / Number(this.seek.max || 1);
+    this.seek.style.setProperty(
+      "--seek-progress",
+      `${Math.max(0, Math.min(1, progress)) * 100}%`,
+    );
+  }
   private transport() {
     this.updateStudio?.();
     const audio = this.audio;
@@ -1069,6 +1077,7 @@ export class ViszSuiteUI {
           this.formatTime(audio.duration),
       );
     }
+    this.updateSeekProgress();
     this.footer.dataset.audioState = this.connectingAudio
       ? "connecting"
       : audio.transportState;

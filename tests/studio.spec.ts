@@ -348,3 +348,125 @@ test("preview resolution follows the displayed canvas aspect ratio", async ({
     await matchesCanvas();
   }
 });
+
+test("export and transport icons are centered and the seek control stays inside its card", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("[data-scene]")).toHaveCount(35);
+  // Check the painted SVG bounds as well as their image boxes: the original
+  // assets had extra whitespace below/right of the actual icon paths.
+  const iconOffsets = await page.evaluate(async () => {
+    const result = [];
+    for (const name of ["close", "next"]) {
+      const source = await (await fetch(`/studio/${name}.svg`)).text();
+      const svg = new DOMParser().parseFromString(source, "image/svg+xml")
+        .documentElement as unknown as SVGSVGElement;
+      svg.style.position = "absolute";
+      svg.style.visibility = "hidden";
+      document.body.append(svg);
+      const bounds = svg.getBBox();
+      const view = svg.viewBox.baseVal;
+      result.push({
+        x: bounds.x + bounds.width / 2 - view.x - view.width / 2,
+        y: bounds.y + bounds.height / 2 - view.y - view.height / 2,
+      });
+      svg.remove();
+    }
+    return result;
+  });
+  for (const offset of iconOffsets) {
+    expect(Math.abs(offset.x)).toBeLessThan(0.01);
+    expect(Math.abs(offset.y)).toBeLessThan(0.01);
+  }
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Pause", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  for (const width of [1280, 412, 320]) {
+    await page.setViewportSize({ width, height: 924 });
+    if (width < 760) {
+      const play = (await page.locator("#play").boundingBox())!;
+      const next = (await page.locator("#playback-next").boundingBox())!;
+      expect(play.width).toBe(next.width);
+      expect(play.height).toBe(next.height);
+      for (const [button, icon] of [
+        ["#play", "#play .playback-icon"],
+        ["#playback-next", "#playback-next img"],
+      ]) {
+        const { outer, inner } = await page.locator(button).evaluate(
+          (element, selector) => ({
+            outer: element.getBoundingClientRect().toJSON(),
+            inner: document
+              .querySelector(selector)!
+              .getBoundingClientRect()
+              .toJSON(),
+          }),
+          icon,
+        );
+        expect(inner.width).toBeGreaterThan(0);
+        expect(inner.height).toBeGreaterThan(0);
+        expect(inner.x + inner.width / 2).toBeCloseTo(
+          outer.x + outer.width / 2,
+          0,
+        );
+        expect(inner.y + inner.height / 2).toBeCloseTo(
+          outer.y + outer.height / 2,
+          0,
+        );
+      }
+    }
+    for (const progress of [0, 0.5, 1]) {
+      await page.locator("#seek").evaluate((input, fraction) => {
+        const seek = input as HTMLInputElement;
+        seek.value = String(Number(seek.max) * fraction);
+        seek.dispatchEvent(new Event("input", { bubbles: true }));
+      }, progress);
+      await expect(page.locator("#seek")).toHaveCSS(
+        "--seek-progress",
+        `${progress * 100}%`,
+      );
+      const footer = (await page.locator("footer").boundingBox())!;
+      const seek = (await page.locator("#seek").boundingBox())!;
+      expect(seek.x).toBeGreaterThan(footer.x + 8);
+      expect(seek.x + seek.width).toBeLessThan(footer.x + footer.width - 8);
+      expect(seek.y + seek.height).toBeLessThanOrEqual(
+        footer.y + footer.height - 8,
+      );
+    }
+    await page.screenshot({
+      path: `artifacts/transport-alignment-${width}.png`,
+    });
+    await page.locator("#export-open").click();
+    const button = (await page
+      .locator("#export-dialog [data-close]")
+      .boundingBox())!;
+    const icon = (await page
+      .locator("#export-dialog [data-close] img")
+      .boundingBox())!;
+    expect(icon.x + icon.width / 2).toBeCloseTo(button.x + button.width / 2, 0);
+    expect(icon.y + icon.height / 2).toBeCloseTo(
+      button.y + button.height / 2,
+      0,
+    );
+    await page.getByRole("button", { name: "Close export" }).click();
+    if (width < 760) {
+      for (const [hash, panel] of [
+        ["music", "#music-page"],
+        ["effects", "#rack"],
+      ]) {
+        await page.evaluate((value) => {
+          location.hash = value;
+        }, hash);
+        await expect(page.locator(panel)).toBeVisible();
+        const box = (await page.locator(panel).boundingBox())!;
+        const footer = (await page.locator("footer").boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(footer.y);
+      }
+      await page.evaluate(() => {
+        location.hash = "";
+      });
+    }
+  }
+});

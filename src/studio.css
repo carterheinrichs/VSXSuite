@@ -476,6 +476,7 @@ body[data-revision="3"] #rack-controls .tp-ckbv_m {
   display: none;
 }
 body[data-revision="3"] footer {
+  height: auto;
   inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px));
   min-height: 66px;
   padding: 12px 16px;
@@ -549,12 +550,53 @@ body[data-revision="3"] .studio-times {
 body[data-revision="3"] .timeline {
   display: block;
   width: 100%;
+  min-width: 0;
+  padding-inline: 4px;
 }
 body[data-revision="3"] #seek {
+  appearance: none;
   display: block;
   width: 100%;
+  height: 20px;
   margin: 0;
-  accent-color: #ecd7ff;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+body[data-revision="3"] #seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #ecd7ff var(--seek-progress, 0%),
+    #4a454f var(--seek-progress, 0%)
+  );
+}
+body[data-revision="3"] #seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: #ecd7ff;
+}
+body[data-revision="3"] #seek::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #4a454f;
+}
+body[data-revision="3"] #seek::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #ecd7ff;
+}
+body[data-revision="3"] #seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #ecd7ff;
 }
 body[data-revision="3"] .stats {
   display: none;
@@ -987,9 +1029,10 @@ body[data-revision="3"].effects-page #rack {
     padding: 6px 12px;
   }
   body[data-revision="3"] #playback-next {
-    min-width: 36px;
-    width: 36px;
-    height: 36px;
+    min-width: 40px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
   }
   body[data-revision="3"] .studio-track {
     display: contents;
@@ -1027,7 +1070,7 @@ body[data-revision="3"].effects-page #rack {
   }
   body[data-revision="3"].music-page #music-page {
     inset: calc(67px + env(safe-area-inset-top, 0px)) 12px
-      calc(88px + env(safe-area-inset-bottom, 0px));
+      calc(106px + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -1082,7 +1125,8 @@ body[data-revision="3"].effects-page #rack {
   body[data-revision="3"].effects-page #rack {
     display: block;
     position: fixed;
-    inset: calc(90px + min(24dvh, 210px)) 12px 88px;
+    inset: calc(90px + min(24dvh, 210px)) 12px
+      calc(106px + env(safe-area-inset-bottom, 0px));
     width: auto;
     min-height: 0;
     overflow: auto;
@@ -1250,7 +1294,8 @@ body[data-revision="3"].effects-page #studio-stage-label {
   body[data-revision="3"].effects-page #right-panels #rack {
     display: block;
     position: fixed;
-    inset: calc(90px + min(24dvh, 210px)) 12px 88px;
+    inset: calc(90px + min(24dvh, 210px)) 12px
+      calc(106px + env(safe-area-inset-bottom, 0px));
     width: auto;
     min-height: 0;
     max-height: none;
@@ -1353,11 +1398,36 @@ body[data-revision="3"] #play {
   justify-content: center;
   gap: 8px;
 }
+body[data-revision="3"] .playback-icon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  font-size: 0;
+}
+body[data-revision="3"] .playback-icon::before {
+  content: "";
+  position: absolute;
+  inset: 1px 3px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+body[data-revision="3"] #play[aria-label="Pause"] .playback-icon::before {
+  clip-path: none;
+  background: linear-gradient(
+    to right,
+    currentColor 0 4px,
+    transparent 4px 6px,
+    currentColor 6px
+  );
+}
 @media (max-width: 760px) {
   body[data-revision="3"] #play {
     width: 40px;
     min-width: 40px;
     height: 40px;
+    min-height: 40px;
     padding: 0;
     font-size: 18px;
   }
