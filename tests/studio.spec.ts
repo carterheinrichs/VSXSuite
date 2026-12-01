@@ -259,9 +259,14 @@ test("mobile dock keeps transport below panels and now playing below the header"
         expanded.nav.y,
         0,
       );
-      expect(expanded.nav.y + expanded.nav.height).toBeLessThanOrEqual(
-        viewport.height - 12,
+      expect(expanded.nav.x).toBe(0);
+      expect(expanded.nav.width).toBe(viewport.width);
+      expect(expanded.nav.y + expanded.nav.height).toBeCloseTo(
+        viewport.height,
+        0,
       );
+      expect(expanded.footer.x).toBe(12);
+      expect(expanded.footer.width).toBe(viewport.width - 24);
       await page.locator(`#${id}-toggle`).click();
       await expect(panel).toHaveClass(/is-collapsed/);
       await expect
@@ -277,6 +282,15 @@ test("mobile dock keeps transport below panels and now playing below the header"
       expect(closed.badge.y).toBeCloseTo(expanded.badge.y, 0);
     }
     await nav.getByRole("button", { name: "Controls", exact: true }).click();
+    await expect(page.locator("#play .playback-label")).toBeHidden();
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Pause", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("#play .playback-icon")).toHaveText("Ⅱ");
+    await expect(page.locator("#play .playback-label")).toBeHidden();
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect(page.locator("#play .playback-icon")).toHaveText("▶");
     await page.screenshot({
       path: `artifacts/mobile-dock-${viewport.width}.png`,
     });

@@ -1040,7 +1040,18 @@ export class ViszSuiteUI {
       document.querySelector<HTMLButtonElement>(`#${id}`)!.disabled =
         !this.queue.length || exporting || this.connectingAudio;
     }
-    this.play.textContent = audio.playing ? "\u2161  PAUSE" : "\u25b6  PLAY";
+    if (document.body.dataset.revision === "3") {
+      const icon = document.createElement("span");
+      icon.className = "playback-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = audio.playing ? "\u2161" : "\u25b6";
+      const label = document.createElement("span");
+      label.className = "playback-label";
+      label.textContent = audio.playing ? "PAUSE" : "PLAY";
+      this.play.replaceChildren(icon, label);
+    } else {
+      this.play.textContent = audio.playing ? "\u2161  PAUSE" : "\u25b6  PLAY";
+    }
     this.play.setAttribute("aria-label", audio.playing ? "Pause" : "Play");
     this.seek.disabled = audio.duration === 0 || exporting;
     this.seek.max = String(audio.duration || 1);
