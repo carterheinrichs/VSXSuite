@@ -4,8 +4,6 @@
   "description": "Client-side HDR modular audio visualization suite",
   "main": "index.js",
   "scripts": {
-    "predev": "node scripts/prepare-ytdlp.mjs",
-    "prebuild": "node scripts/prepare-ytdlp.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
@@ -13,8 +11,7 @@
     "test": "playwright test",
     "test:audio": "node --test tests/audio-sync.node.mjs",
     "format": "prettier --write src tests playwright.config.ts index.html",
-    "dev:cloudflare": "npm run build && wrangler dev --port 8787",
-    "test:downloads": "node --test tests/music-relay.node.mjs tests/browser-music-download.node.mjs"
+    "test:downloads": "node --test tests/music-download-command.node.mjs"
   },
   "repository": {
     "type": "git",
@@ -29,7 +26,6 @@
   },
   "homepage": "https://github.com/carterheinrichs/VSXSuite#readme",
   "dependencies": {
-    "@project516/yt-dlp-wasm": "0.7.0",
     "mediabunny": "^1.64.0",
     "three": "^0.186.1",
     "tweakpane": "^4.0.5"

@@ -378,7 +378,7 @@ body[data-catalog-mode="download"] .music-download-form {
   padding: 12px;
   border-top: 1px solid #4e415c;
 }
-.music-download-form input {
+.music-download-form :is(input, select, textarea) {
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
@@ -387,6 +387,10 @@ body[data-catalog-mode="download"] .music-download-form {
   background: #211d28;
   border: 1px solid #756482;
   border-radius: 4px;
+}
+.music-download-form textarea {
+  resize: vertical;
+  font: 12px/1.5 monospace;
 }
 .music-download-form p,
 .music-download-form a {

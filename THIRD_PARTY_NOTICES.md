@@ -2,12 +2,6 @@
 
 VSXSuite uses the following third-party libraries and shader code:
 
-## Experimental browser downloader
-
-`@project516/yt-dlp-wasm` 0.7.0 runs yt-dlp in a browser worker. The package declares **AGPL-3.0-or-later AND Unlicense**. Its JavaScript is served unmodified under `/vendor/yt-dlp-wasm/src/`; its Python source is included in the wheel under `/vendor/yt-dlp-wasm/dist/`. The build also publishes the AGPL text, upstream Unlicense, and `SOURCE.txt` alongside those assets. [Source project](https://github.com/Project516/yt-dlp-wasm), [exact npm package](https://www.npmjs.com/package/@project516/yt-dlp-wasm/v/0.7.0), [AGPL license text](docs/licenses/yt-dlp-wasm-AGPL.txt).
-
-The downloader loads pinned Pyodide and Python dependencies from their CDNs. Pyodide is distributed under MPL-2.0; its bundled packages retain their own licenses. The audio-only flow does not request FFmpeg postprocessing. The dependency includes an optional FFmpeg WebAssembly bridge; its upstream core is fetched only if used. The Cloudflare relay is VSXSuite code implementing the package's documented transport protocol, with a narrower YouTube host allowlist and no cookie forwarding.
-
 ---
 
 ## Three.js (`three`)

@@ -785,8 +785,8 @@ export class ViszSuiteUI {
       document.querySelector<HTMLElement>("#catalog-content")!,
       signal,
       () => saved,
-      async (library) => {
-        await persist(library, ++generation);
+      () => {
+        if (saved?.directory) void refreshFolder(saved, ++generation, true);
       },
     );
     refresh.addEventListener(

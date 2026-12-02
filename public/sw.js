@@ -35,8 +35,6 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  // Relayed media is transient; never duplicate it in the offline cache.
-  if (new URL(request.url).pathname.startsWith("/api/")) return;
 
   // Only handle GET requests and http/https schemes
   if (request.method !== "GET" || !request.url.startsWith("http")) {

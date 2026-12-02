@@ -24,39 +24,20 @@ npm run preview
 
 Requires WebGL2 and floating-point render targets. Microphone and system audio capture require HTTPS or localhost.
 
-## Experimental YouTube audio downloads
+## YouTube audio command helper
 
-In the studio UI, open **Server download** in the catalog or Music library, choose a download folder, paste a YouTube video URL, and click **Download audio**. The folder is the same locally saved library used for playback. Browsers can require write permission again after a restart. A completed download refreshes that library, and is available under **Local library**. Existing filenames are preserved by giving new downloads a numbered suffix.
+Open **Download command** in the studio catalog (or **Download** in Music library), paste a YouTube video URL, enter the full path to the music folder you connected, and choose **Prepare command**. Select PowerShell or Bash/zsh, copy the command, and run it locally. The app never executes it. The last destination path is remembered only in this browser's local storage.
 
-yt-dlp runs in a browser Web Worker through Pyodide/WebAssembly. It loads only when you download, so normal playback does not initialize Python or FFmpeg. Downloads select native M4A/Opus audio without transcoding. The returned audio is written to the chosen folder through the File System Access API. Desktop Chrome/Edge with WebAssembly JSPI and writable folder support are the initial target. The first download fetches a substantial Python runtime and dependencies; later requests can reuse the running worker and HTTP cache. Audio temporarily lives in browser memory, so this PoC limits downloads to finished videos up to two hours and 200 MB (yt-dlp enforces known sizes; the returned file is checked again before saving).
+Browsers expose a selected folder's name, not its absolute disk path. Paste the full path from your file manager, such as `C:\Users\you\Music` or `/home/you/Music`. Match it to the connected folder; the app cannot verify they are the same. Use **Refresh music folder** after the command finishes. If you imported file copies instead of connecting a folder, import the downloaded audio file again.
 
-YouTube does not generally allow direct browser requests. A small **same-origin Cloudflare Worker relay** forwards those network requests; it does no extraction, audio processing, or persistent storage. Audio passes through the relay, so this feature is not a strictly browser-only network flow. The relay permits only HTTPS YouTube/media hosts, strips credentials, checks origin, and limits each client IP to 60 requests per minute. Those checks reduce casual abuse; an origin header is not authentication. There are no accounts, cookies, playlists, paid services, or separate download servers in this PoC. Only save audio you have permission to download.
+The recommended **AAC / M4A** profile selects the best available native AAC audio in an M4A container, sorted by source audio bitrate and sample rate. It downloads audio only, without re-encoding or upsampling. M4A/AAC is the compatibility-first choice for browser playback. Bitrate depends on the formats YouTube actually offers; forcing 320 kbps would not improve a lower-bitrate source.
 
-To test the complete Cloudflare application locally:
+The optional **Opus preferred** profile selects the best available Opus audio and uses FFmpeg to extract it into an audio container without re-encoding, falling back to native M4A if Opus is unavailable. Choose it when the playback browser supports Opus. Both profiles keep the source quality; neither creates lossless quality from a lossy source. See [yt-dlp format selection and sorting](https://github.com/yt-dlp/yt-dlp#format-selection).
 
-```sh
-npm install
-npm run dev:cloudflare
-```
+Install a current [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation) and its recommended JavaScript runtime on the user's computer. The Opus extraction profile also needs FFmpeg/ffprobe. The generated command ignores local yt-dlp configuration to keep its behavior predictable, disables playlists, and avoids overwriting existing files. YouTube may still require authentication or restrict a video; local yt-dlp output provides the relevant guidance. Only download audio you have permission to save.
 
-Open `http://127.0.0.1:8787`. Ordinary `npm run dev` still runs the visualizer through Vite, but has no relay; use the Cloudflare command for actual downloads. `wrangler.jsonc` adds the relay entry point, asset binding and rate-limit binding. Building does not deploy anything. Deploy through your existing Cloudflare workflow after review. The browser package declares Node 25+ for its Node runtime; VSXSuite does not execute that Node entry point. Browser asset preparation and the app build also work with Node 24.
+This feature generates text entirely on the device. No YouTube requests, Python/WASM runtime, relay, authentication cookies, or audio processing are hosted by VSXSuite. Cloudflare serves the static app using the existing build/preview commands; there are no music relay bindings to configure.
 
-Cloudflare's free Workers plan currently includes 100,000 requests/day and no egress charge; each relay call uses that quota. Paid Workers starts at $5/month. No storage services are needed. See [Cloudflare pricing](https://developers.cloudflare.com/workers/platform/pricing/). Keep the free plan if avoiding usage bills is the priority; the per-IP limiter is not an account-wide spending cap.
-
-**Reliability limitation:** [yt-dlp-wasm](https://github.com/Project516/yt-dlp-wasm) warns that YouTube often blocks shared Cloudflare IPs. Local success does not prove the deployed relay will work. This remains experimental until tested from the actual deployment. No residential proxy subscription or hosted fallback is configured. YouTube can also change extraction requirements independently of the app.
-
-Validation in this workspace: the real browser initialized Pyodide/yt-dlp and made requests through the local Worker, but live downloads returned “video unavailable” or timed out. A complete live YouTube download has therefore **not** been verified. The app provides cancellation during runtime initialization and timeouts for stalled requests. Mocked browser folder-save/library-refresh checks and relay/write unit checks pass.
-
-Checks:
-
-```sh
-npm run test:downloads
-npx playwright test tests/music-download.spec.ts
-npx wrangler deploy --dry-run
-```
-
-The deterministic UI check mocks the downloader and writable folder. For a real browser/Pyodide/network smoke test, leave `npm run dev:cloudflare` running, set `VSX_DOWNLOAD_LIVE=1`, and run `npx playwright test tests/music-download-live.spec.ts`. This requests audio from Blender Foundation's Big Buck Bunny (CC BY 3.0) into browser memory without writing a user file.
-
-The browser runtime is pinned to `@project516/yt-dlp-wasm` 0.7.0. Its source and license link is exposed in the download form; see [third-party notices](THIRD_PARTY_NOTICES.md).
+Validate the command helper with `npm run test:downloads`, the UI with `npx playwright test tests/music-download.spec.ts`, and the app with `npm run build`.
 
 [Documentation](docs/README.md) · [Visualizer guides](docs/visualizers/README.md)
