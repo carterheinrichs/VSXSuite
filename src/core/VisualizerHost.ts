@@ -1,3 +1,4 @@
+import { MilkdropModule } from "../modules/MilkdropModules";
 import { CyclicAutomatonModule } from "../modules/CyclicAutomatonModule";
 import { GameOfLifeModule } from "../modules/GameOfLifeModule";
 import { BrandOverlay } from "../modules/BrandOverlay";
@@ -97,6 +98,9 @@ export class VisualizerHost {
     new FunctionStageModule(),
     new CyclicAutomatonModule(),
     new GameOfLifeModule(),
+    new MilkdropModule("milkdrop-tunnel", "Milkdrop — Liquid tunnel", 0),
+    new MilkdropModule("milkdrop-kaleidoscope", "Milkdrop — Mirror bloom", 1),
+    new MilkdropModule("milkdrop-plasma", "Milkdrop — Plasma pool", 2),
   ];
   readonly logoOverlay = new BrandOverlay("logo");
   readonly textOverlay = new BrandOverlay(

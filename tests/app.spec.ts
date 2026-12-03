@@ -4,7 +4,7 @@ for (const revision of [1, 2]) {
     page,
   }) => {
     await page.goto(`/?ui=${revision}`);
-    await expect(page.locator("[data-scene]")).toHaveCount(35);
+    await expect(page.locator("[data-scene]")).toHaveCount(38);
     await expect(page.locator("#scene-count")).toHaveText("35");
     await expect(page.locator(".scene-caption")).toHaveCount(0);
     const rack = page.locator("#rack");
@@ -112,7 +112,7 @@ for (const revision of [1, 2]) {
     ).toBeVisible();
     await page.getByRole("link", { name: "Back to VSXSuite" }).click();
     // Wait for the app to initialize before clicking static HTML controls.
-    await expect(page.locator("[data-scene]")).toHaveCount(35);
+    await expect(page.locator("[data-scene]")).toHaveCount(38);
     await page.locator("#focus").click();
     await expect(page.locator("#catalog")).toBeHidden();
     await expect(page.locator("#library")).toBeHidden();

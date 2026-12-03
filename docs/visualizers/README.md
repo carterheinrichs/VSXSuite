@@ -23,6 +23,7 @@ Each guide explains a scene and all its options. See [Using VSXSuite](../using-v
 - [Laser cathedral](cathedral.md)
 - [Lissajous scope](lissajous.md)
 - [Magnetic matter](ferrofluid.md)
+- [Milkdrop feedback scenes](milkdrop.md)
 - [Neon feedback](neon.md)
 - [Nexus spectrum](nexus.md)
 - [Prismatic drift](prismatic.md)
