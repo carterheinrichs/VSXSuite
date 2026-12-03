@@ -176,7 +176,8 @@ export class ViszSuiteUI {
               "retro-plasma",
             ].includes(id)
           ? "Classic"
-          : id === "synthwave-terrain" ||
+          : id === "folded-prism" ||
+              id === "synthwave-terrain" ||
               id === "orbital-swarm" ||
               id === "cyclic-automaton" ||
               id === "game-of-life" ||

@@ -6,7 +6,7 @@ Start playback, choose a visualizer, and shape it in the control rack.
 
 - [Install and run](../README.md#run)
 - [Using VSXSuite](using-vsxsuite.md): playback, audio sources, shared controls, overlays, and master polish.
-- [Visualizer guides](visualizers/README.md): all 41 scenes and every scene option.
+- [Visualizer guides](visualizers/README.md): all 44 scenes and every scene option.
 - [Video export](video-export.md): resolution, frame rate, orientation, encoding, and downloads.
 - [Function Stage recipes](function-recipes.md): ten pairs of music-reactive equations.
 - [Examples](examples.md): screenshots.

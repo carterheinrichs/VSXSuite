@@ -5,7 +5,7 @@ test("Stitch desktop keeps live controls and library navigation connected", asyn
 }) => {
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-revision", "3");
-  await expect(page.locator("#right-panels [data-scene]")).toHaveCount(41);
+  await expect(page.locator("#right-panels [data-scene]")).toHaveCount(44);
   await expect(page.locator("#left-panels #catalog")).toBeVisible();
   await expect(page.locator("#left-panels #queue")).toBeVisible();
   await page.screenshot({ path: "test-results/studio/stitch-desktop.png" });
@@ -38,7 +38,7 @@ test("Stitch mobile shows one panel and allows an unobstructed stage", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.locator("[data-scene]")).toHaveCount(41);
+  await expect(page.locator("[data-scene]")).toHaveCount(44);
   await page.screenshot({ path: "test-results/studio/stitch-mobile.png" });
   const nav = page.getByRole("navigation", { name: "Studio panels" });
   for (const [label, id] of [
@@ -73,7 +73,7 @@ test("Figma routes keep export, library, effects and assets usable across sizes"
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 884 });
     await page.goto("/");
-    await expect(page.locator("[data-scene]")).toHaveCount(41);
+    await expect(page.locator("[data-scene]")).toHaveCount(44);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
       path: `test-results/studio/figma-player-${width}.png`,
@@ -142,7 +142,7 @@ test("studio volume survives source changes without enabling live monitoring", a
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator("[data-scene]")).toHaveCount(41);
+  await expect(page.locator("[data-scene]")).toHaveCount(44);
   const result = await page.evaluate(`(async () => {
     const { AudioEngine } = await import('/src/audio/AudioEngine.ts');
     const audio = new AudioEngine();
@@ -176,7 +176,7 @@ test("library visits expand the catalog and select its mobile section", async ({
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 884 });
     await page.goto("/");
-    await expect(page.locator("[data-scene]")).toHaveCount(41);
+    await expect(page.locator("[data-scene]")).toHaveCount(44);
     if (width < 760) {
       await page
         .getByRole("navigation", { name: "Studio panels" })
@@ -232,7 +232,7 @@ test("mobile dock keeps transport below panels and now playing below the header"
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await expect(page.locator("[data-scene]")).toHaveCount(41);
+    await expect(page.locator("[data-scene]")).toHaveCount(44);
     const nav = page.getByRole("navigation", { name: "Studio panels" });
     const badge = page.locator("#studio-stage-label");
     const footer = page.locator("footer");
@@ -331,7 +331,7 @@ test("preview resolution follows the displayed canvas aspect ratio", async ({
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await expect(page.locator("[data-scene]")).toHaveCount(41);
+    await expect(page.locator("[data-scene]")).toHaveCount(44);
     await matchesCanvas();
     await page.evaluate(() => {
       location.hash = "effects";
@@ -361,7 +361,7 @@ test("export and transport icons are centered and the seek control stays inside 
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator("[data-scene]")).toHaveCount(41);
+  await expect(page.locator("[data-scene]")).toHaveCount(44);
   // Check the painted SVG bounds as well as their image boxes: the original
   // assets had extra whitespace below/right of the actual icon paths.
   const iconOffsets = await page.evaluate(async () => {
