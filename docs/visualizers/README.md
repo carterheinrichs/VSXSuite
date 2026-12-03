@@ -23,6 +23,7 @@ Each guide explains a scene and all its options. See [Using VSXSuite](../using-v
 - [Laser cathedral](cathedral.md)
 - [Lissajous scope](lissajous.md)
 - [Magnetic matter](ferrofluid.md)
+- [Milkdrop feedback scenes](milkdrop.md)
 - [Neon feedback](neon.md)
 - [Nexus spectrum](nexus.md)
 - [Prismatic drift](prismatic.md)
@@ -39,3 +40,5 @@ Each guide explains a scene and all its options. See [Using VSXSuite](../using-v
 - [Vector lattice](lattice.md)
 - [Waterfall spectrogram](waterfall.md)
 - [Xenon blades](blades.md)
+
+- [Liquid mercury, Synthwave terrain, Orbital swarm, Chromatic ink, Folded prism, and Impact pool](wide-range.md)
