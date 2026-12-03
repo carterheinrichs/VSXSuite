@@ -9,8 +9,8 @@ Six contrasting scenes with shared controls, audio response, and support for the
 - **Orbital swarm** (Geometric): 96 glowing particles orbit through a rotating three-dimensional cloud. Bass expands orbits and spectral energy brightens individual particles.
 
 - **Chromatic ink** (Atmospheric): layered pigments and fine veins swirl across a warm paper background. Bass distorts the flow and the waveform bends its contours.
-- **Folded prism** (Geometric): a rotating hollow octahedron with twisting facets, moving slots, and reflective edges. Bass expands its shell and mids twist it.
-- **Impact pool** (Atmospheric): percussion attacks launch expanding colored ripples from changing locations. Up to eight impacts overlap and fade; a faint standing-wave field remains between hits.
+- **Folded prism** (Geometric): a rotating hollow octahedron with twisting facets, moving slots, and reflective edges. Bass expands and turns its shell, mids twist its facets, and beats and attacks punch its silhouette, slots, and edge glow.
+- **Impact pool** (Atmospheric): percussion attacks launch expanding colored ripples from changing locations. Each hit launches three to six ripples; sudden bass and energy surges launch ten. Up to 32 impacts overlap and fade; a faint standing-wave field remains between hits.
 
 | Option | Default | Effect |
 | --- | --- | --- |
@@ -20,4 +20,4 @@ Six contrasting scenes with shared controls, audio response, and support for the
 | hue | 0 | Palette offset through one color cycle (0–1). |
 | Audio response | 1 | Music influence (0–2). Zero keeps ambient animation. |
 
-Liquid mercury, Synthwave terrain, Orbital swarm, Chromatic ink, and Folded prism calculate motion directly from time. Impact pool retains eight recent percussion events and clears them on reset or backward seek.
+Liquid mercury, Synthwave terrain, Orbital swarm, Chromatic ink, and Folded prism calculate motion directly from time. Impact pool retains 32 recent ripples and clears them on reset or backward seek.

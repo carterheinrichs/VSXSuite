@@ -120,7 +120,13 @@ test("wide-range scenes render, react to audio and accept customization", async 
         const repeated = capture();
         const moved = capture(2);
         if (mode === "shockwaves") {
-          Object.assign(audio.frame, { beat: 0, kick: false, lowAttack: 0 });
+          Object.assign(audio.frame, {
+            bass: 0,
+            rms: 0,
+            beat: 0,
+            kick: false,
+            lowAttack: 0,
+          });
           const lingering = capture(2.5, false);
           const cleared = capture(2.5);
           results.push({
@@ -147,6 +153,52 @@ test("wide-range scenes render, react to audio and accept customization", async 
       }
       scene.dispose();
     }
+    const pool = new M.WideRangeModule(
+      "impact-pool",
+      "Impact pool",
+      "shockwaves",
+    );
+    pool.init(renderer, 128, 80);
+    // Count live ripple events to verify bursts and retriggers independently of bloom.
+    const count = () =>
+      pool.pass.material.uniforms.uImpacts.value.filter(
+        (hit: { w: number }) => hit.w > 0,
+      ).length;
+    Object.assign(audio.frame, {
+      bass: 0.1,
+      rms: 0.1,
+      beat: 0.2,
+      kick: false,
+      lowAttack: 0.25,
+    });
+    pool.update(audio.frame, 1, 1 / 60);
+    const ordinary = count();
+    pool.update(audio.frame, 1.3, 0.3);
+    const rolling = count();
+    Object.assign(audio.frame, {
+      bass: 1,
+      rms: 1,
+      beat: 1,
+      kick: true,
+      lowAttack: 1,
+    });
+    pool.update(audio.frame, 1.5, 0.2);
+    const dropped = count();
+    // A fresh attack can fire while the beat envelope remains high.
+    Object.assign(audio.frame, { lowAttack: 0.2, kick: false });
+    pool.update(audio.frame, 1.6, 0.1);
+    Object.assign(audio.frame, { lowAttack: 0.9 });
+    pool.update(audio.frame, 1.7, 0.1);
+    results.push({
+      id: "pool bursts",
+      ordinary: ordinary >= 3,
+      rolling: rolling > ordinary,
+      drop: dropped - rolling >= 10,
+      freshAttack: count() > dropped,
+    });
+    pool.reset();
+    results.push({ id: "pool reset", cleared: count() === 0 });
+    pool.dispose();
     audio.dispose();
     renderer.dispose();
     return results;

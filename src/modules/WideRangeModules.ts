@@ -7,7 +7,7 @@ const header =
   common +
   `
 uniform float uSpeed,uDetail,uIntensity,uHue,uReactivity,uAttack;
-uniform vec4 uImpacts[8];
+uniform vec4 uImpacts[32];
 float hash(float n){return fract(sin(n*127.1)*43758.5453);}
 `;
 
@@ -136,13 +136,14 @@ const sculpture =
   `
 float shape(vec3 p){
  float t=uTime*uSpeed;
- p.xz=rot(t*.35)*p.xz;
- p.yz=rot(t*.23)*p.yz;
+ float punch=min(1.5,uBeat*.65+uAttack*.85)*uReactivity;
+ p.xz=rot(t*.35+uBass*uReactivity*.32)*p.xz;
+ p.yz=rot(t*.23+uMid*uReactivity*.25)*p.yz;
  // A twisted, hollow octahedron with independently moving facets.
- p.xz=rot(p.y*(.5+uMid*uReactivity*.8)*sin(t*.6))*p.xz;
- float outer=(dot(abs(p),vec3(1.))- (.8+uBass*uReactivity*.22))*.57735;
- float shell=abs(outer)-.025;
- float slots=abs(sin((p.y+p.x*.3)*12.*uDetail+t))-.22;
+ p.xz=rot(p.y*(.5+uMid*uReactivity*1.25+punch*.35)*sin(t*.6))*p.xz;
+ float outer=(dot(abs(p),vec3(1.))- (.8+uBass*uReactivity*.34+punch*.12))*.57735;
+ float shell=abs(outer)-(.025+punch*.012);
+ float slots=abs(sin((p.y+p.x*.3)*12.*uDetail+t+uMid*uReactivity*.7))-(.22+punch*.12);
  return max(shell,-slots*.07);
 }
 void main(){
@@ -161,7 +162,8 @@ void main(){
   float diffuse=max(dot(n,normalize(vec3(-1.,2.,3.))),0.);
   float rim=pow(1.-abs(dot(n,-rd)),3.);
   color=palette(uHue+q.y*.35+uTime*uSpeed*.025)*(.18+diffuse*.9);
-  color+=palette(uHue+.3)*rim*(1.+uTreble*uReactivity);
+  color+=palette(uHue+.3)*rim*(1.+uTreble*uReactivity*2.+uAttack*uReactivity*1.4);
+  color+=palette(uHue+.12)*uBeat*uReactivity*.14;
  }
  gl_FragColor=vec4(color*uIntensity,1.);
 }`;
@@ -177,17 +179,18 @@ void main(){
  // Subtle standing waves keep the scene alive between percussion hits.
  float grid=sin(p.x*30.*uDetail+t)*sin(p.y*30.*uDetail-t);
  color+=palette(uHue+.55)*pow(abs(grid),16.)*.035;
- for(int i=0;i<8;i++){
+ for(int i=0;i<32;i++){
   vec4 hit=uImpacts[i];
   float age=uTime-hit.z;
   if(hit.w>0.&&age>=0.&&age<4.){
    vec2 q=p-hit.xy*aspect;
-   float radius=age*uSpeed*.3;
+   float radius=age*uSpeed*(.3+hit.w*.045);
    float dist=length(q)-radius;
    float width=.006+.012*age;
    float ring=exp(-abs(dist)/width);
-   float wake=exp(-abs(dist+.04)/(.018+age*.01))*.3;
-   float fade=exp(-age*1.3)*hit.w*uReactivity;
+   float wake=exp(-abs(dist+.055)/(.018+age*.01))*.4;
+   wake+=exp(-abs(dist+.11)/(.014+age*.01))*.18;
+   float fade=exp(-age*1.05)*hit.w*uReactivity;
    color+=palette(uHue+float(i)*.13+age*.08)*(ring+wake)*fade*2.;
   }
  }
@@ -206,7 +209,7 @@ export class WideRangeModule extends ShaderModule {
   private extra = {
     uAttack: { value: 0 },
     uImpacts: {
-      value: Array.from({ length: 8 }, () => new T.Vector4(0, 0, -10, 0)),
+      value: Array.from({ length: 32 }, () => new T.Vector4(0, 0, -10, 0)),
     },
     uSpeed: { value: 1 },
     uDetail: { value: 1 },
@@ -231,11 +234,17 @@ export class WideRangeModule extends ShaderModule {
   }
   private impactIndex = 0;
   private lastImpact = -10;
-  private wasAttack = false;
+  private previousAttack = 0;
+  private previousBeat = 0;
+  private previousKick = false;
+  private energy = 0;
   protected override onReset() {
     this.impactIndex = 0;
     this.lastImpact = -10;
-    this.wasAttack = false;
+    this.previousAttack = 0;
+    this.previousBeat = 0;
+    this.previousKick = false;
+    this.energy = 0;
     this.extra.uImpacts.value.forEach((hit) => hit.set(0, 0, -10, 0));
   }
   override update(audio: AudioFrameData, time: number, dt: number) {
@@ -246,23 +255,40 @@ export class WideRangeModule extends ShaderModule {
       audio.highAttack ?? 0,
     );
     this.extra.uAttack.value = attack;
-    const triggered = audio.kick || attack > 0.15 || audio.beat > 0.55;
+    const energy = audio.bass * 0.65 + audio.rms * 0.35;
+    const drop = energy > 0.48 && energy - this.energy > 0.22;
+    // Detect fresh attacks even when the previous beat envelope is still high.
+    const onset =
+      (audio.kick && !this.previousKick) ||
+      attack - this.previousAttack > 0.08 ||
+      audio.beat - this.previousBeat > 0.18;
+    const rolling =
+      (attack > 0.22 || audio.beat > 0.65) && time - this.lastImpact > 0.24;
     if (
       this.effect === "shockwaves" &&
-      triggered &&
-      !this.wasAttack &&
-      time - this.lastImpact > 0.08
+      (onset || rolling || drop) &&
+      time - this.lastImpact > 0.065
     ) {
-      const index = this.impactIndex++;
-      this.extra.uImpacts.value[index % 8].set(
-        Math.sin(index * 2.39996) * 0.3,
-        Math.cos(index * 1.618) * 0.28,
-        time,
-        Math.min(1.5, 0.5 + Math.max(attack, audio.beat)),
-      );
+      const strength = Math.max(attack, audio.beat, audio.bass * 0.8);
+      const count = drop ? 10 : strength > 0.7 ? 6 : 3;
+      for (let n = 0; n < count; n++) {
+        const index = this.impactIndex++;
+        // Spread simultaneous hits around the whole pool instead of stacking one center.
+        this.extra.uImpacts.value[index % 32].set(
+          Math.sin(index * 2.39996) *
+            (0.22 + 0.18 * Math.sin(index * 0.73) ** 2),
+          Math.cos(index * 1.618) * 0.38,
+          time,
+          Math.min(2, 0.55 + strength * (drop ? 1.25 : 0.85)),
+        );
+      }
       this.lastImpact = time;
     }
-    this.wasAttack = triggered;
+    this.previousAttack = attack;
+    this.previousBeat = audio.beat;
+    this.previousKick = audio.kick;
+    this.energy +=
+      (energy - this.energy) * (1 - Math.exp(-Math.max(0, dt) * 4));
     this.extra.uSpeed.value = this.params.speed;
     this.extra.uDetail.value = this.params.detail;
     this.extra.uIntensity.value = this.params.intensity;
