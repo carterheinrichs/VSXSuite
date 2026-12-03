@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "test:audio": "node --test tests/audio-sync.node.mjs",
-    "format": "prettier --write src tests playwright.config.ts index.html"
+    "format": "prettier --write src tests playwright.config.ts index.html",
+    "test:downloads": "node --test tests/music-download-command.node.mjs"
   },
   "repository": {
     "type": "git",
@@ -36,7 +37,11 @@
     "@types/three": "^0.186.0",
     "prettier": "^3.9.10",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.3.5",
+    "wrangler": "^4.170.0"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "ws": "^8.23.0"
+  }
 }

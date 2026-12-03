@@ -1,4 +1,5 @@
 import { mountStudioLayout } from "./StudioLayout";
+import { mountMusicDownload } from "./MusicDownload";
 import {
   readSavedLibrary,
   saveLibrary,
@@ -783,6 +784,14 @@ export class ViszSuiteUI {
             " Could not refresh the folder. Saved tracks remain available; reconnect the folder to try again.";
       }
     };
+    mountMusicDownload(
+      document.querySelector<HTMLElement>("#catalog-content")!,
+      signal,
+      () => saved,
+      () => {
+        if (saved?.directory) void refreshFolder(saved, ++generation, true);
+      },
+    );
     refresh.addEventListener(
       "click",
       () => {

@@ -46,7 +46,7 @@ export function mountStudioLayout(
   };
   for (const [mode, label] of [
     ["local", "Local library"],
-    ["download", "Server download"],
+    ["download", "Download command"],
   ]) {
     const button = document.createElement("button");
     button.textContent = label;
