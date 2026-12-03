@@ -29,7 +29,7 @@ export async function searchAudius(
   const result = await response.json();
   if (!Array.isArray(result.data))
     throw new Error("Invalid response from Audius.");
-  return result.data;
+  return result.data.filter(canDownload);
 }
 export async function downloadAudius(
   track: AudiusTrack,

@@ -29,7 +29,7 @@ test("Audius search, gated downloads and connected folder requirement", async ({
   await expect(page.locator("#audius-results")).toContainText("Free song");
   await expect(
     page.getByRole("button", { name: "Download unavailable" }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Download to folder" }).click();
   await expect(page.locator("#audius-status")).toContainText(
     "Connect a folder",
@@ -96,6 +96,9 @@ test("downloads into the connected folder and prevents overwrites", async ({
     ).size;
   });
   expect(size).toBe(4);
+  await expect(
+    page.locator(".catalog-track-title").filter({ hasText: "New song" }),
+  ).toHaveText("New song - Artist");
   await page.getByRole("button", { name: "Download to folder" }).click();
   await expect(page.locator("#audius-status")).toContainText("already exists");
 });

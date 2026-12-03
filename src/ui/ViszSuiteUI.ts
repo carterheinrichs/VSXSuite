@@ -1,4 +1,4 @@
-import { searchAudius, downloadAudius, canDownload } from "../audio/Audius";
+import { searchAudius, downloadAudius } from "../audio/Audius";
 import { mountStudioLayout } from "./StudioLayout";
 import {
   readSavedLibrary,
@@ -831,17 +831,14 @@ export class ViszSuiteUI {
           if (controller.signal.aborted) return;
           audiusStatus.textContent = tracks.length
             ? "Showing up to 25 matches."
-            : "No matching tracks found.";
+            : "No matching downloadable tracks found.";
           for (const track of tracks) {
             const row = document.createElement("div");
             row.className = "catalog-row";
             const title = document.createElement("span");
             title.textContent = `${track.title} — ${track.user.name}`;
             const button = document.createElement("button");
-            button.textContent = canDownload(track)
-              ? "Download to folder"
-              : "Download unavailable";
-            button.disabled = !canDownload(track);
+            button.textContent = "Download to folder";
             button.addEventListener(
               "click",
               async () => {
