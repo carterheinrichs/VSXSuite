@@ -2,12 +2,25 @@
 export interface MusicDirectory {
   kind: "directory";
   name: string;
+  getFileHandle(
+    name: string,
+    options?: { create?: boolean },
+  ): Promise<MusicFile>;
   values(): AsyncIterable<MusicDirectory | MusicFile>;
-  queryPermission(options: { mode: "read" }): Promise<PermissionState>;
-  requestPermission(options: { mode: "read" }): Promise<PermissionState>;
+  queryPermission(options: {
+    mode: "read" | "readwrite";
+  }): Promise<PermissionState>;
+  requestPermission(options: {
+    mode: "read" | "readwrite";
+  }): Promise<PermissionState>;
 }
 interface MusicFile {
   kind: "file";
+  createWritable(): Promise<{
+    write(data: Blob): Promise<void>;
+    close(): Promise<void>;
+    abort(): Promise<void>;
+  }>;
   getFile(): Promise<File>;
 }
 export interface SavedMusicLibrary {

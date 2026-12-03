@@ -1326,8 +1326,7 @@ body[data-revision="1"] #library:not(.is-collapsed) {
   top: auto;
   height: calc(100dvh - 380px);
 }
-body[data-revision="1"]:has(#catalog.is-collapsed)
-  #library:not(.is-collapsed) {
+body[data-revision="1"]:has(#catalog.is-collapsed) #library:not(.is-collapsed) {
   height: calc(100dvh - 198px);
 }
 body[data-revision="2"] #catalog {
@@ -1755,4 +1754,28 @@ body.music-page .view-actions #visualizer-open {
 }
 body.music-page #music-open {
   display: none;
+}
+
+#audius-search {
+  margin-block: 20px;
+}
+#audius-query {
+  min-width: 0;
+  flex: 1;
+  padding: 10px;
+}
+#audius-results .catalog-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 8px;
+  align-items: center;
+}
+#audius-results .catalog-row span {
+  flex: 1;
+  min-width: 140px;
+  overflow-wrap: anywhere;
+}
+#audius-results button {
+  min-height: 44px;
 }

@@ -37,7 +37,9 @@
         margin: 0;
         background: #100d12;
         color: #ecd7ff;
-        font: 16px system-ui, sans-serif;
+        font:
+          16px system-ui,
+          sans-serif;
       }
       #startup-status[hidden] {
         display: none;
@@ -93,6 +95,23 @@
       <p id="folder-status" role="status">
         No folder selected. Supported: MP3, WAV, OGG, FLAC, M4A, AAC, OPUS.
       </p>
+      <section id="audius-search" aria-label="Audius music search">
+        <h2>Find music on Audius</h2>
+        <p>Download artist-enabled tracks into your connected folder.</p>
+        <form id="audius-form" class="music-actions">
+          <input
+            id="audius-query"
+            type="search"
+            aria-label="Song or artist"
+            placeholder="Song or artist"
+            required
+            maxlength="200"
+          />
+          <button type="submit">Search Audius</button>
+        </form>
+        <p id="audius-status" role="status"></p>
+        <div id="audius-results"></div>
+      </section>
       <div id="music-catalog-slot"></div>
       <div id="music-queue-slot"></div>
     </main>

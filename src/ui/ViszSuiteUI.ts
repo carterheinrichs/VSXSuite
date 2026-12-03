@@ -1,3 +1,4 @@
+import { searchAudius, downloadAudius } from "../audio/Audius";
 import { mountStudioLayout } from "./StudioLayout";
 import {
   readSavedLibrary,
@@ -806,6 +807,117 @@ export class ViszSuiteUI {
             "Could not restore browser storage. Choose a folder or audio files to get started.";
       }
     })();
+    const audiusStatus = document.querySelector<HTMLElement>("#audius-status")!;
+    const results = document.querySelector<HTMLElement>("#audius-results")!;
+    let searchController: AbortController | undefined;
+    let downloading = false;
+    signal.addEventListener("abort", () => searchController?.abort(), {
+      once: true,
+    });
+    document.querySelector("#audius-form")!.addEventListener(
+      "submit",
+      async (event) => {
+        event.preventDefault();
+        const query = document
+          .querySelector<HTMLInputElement>("#audius-query")!
+          .value.trim();
+        if (!query) return;
+        searchController?.abort();
+        const controller = (searchController = new AbortController());
+        results.replaceChildren();
+        audiusStatus.textContent = "Searching Audius…";
+        try {
+          const tracks = await searchAudius(query, controller.signal);
+          if (controller.signal.aborted) return;
+          audiusStatus.textContent = tracks.length
+            ? "Showing up to 25 matches."
+            : "No matching downloadable tracks found.";
+          for (const track of tracks) {
+            const row = document.createElement("div");
+            row.className = "catalog-row";
+            const title = document.createElement("span");
+            title.textContent = `${track.title} — ${track.user.name}`;
+            const button = document.createElement("button");
+            button.textContent = "Download to folder";
+            button.addEventListener(
+              "click",
+              async () => {
+                if (downloading) return;
+                const library = saved;
+                const directory = library?.directory;
+                if (!library || !directory?.getFileHandle) {
+                  audiusStatus.textContent =
+                    "Connect a folder using Choose folder first. Direct downloads need a browser with writable folder support, such as desktop Chrome or Edge.";
+                  return;
+                }
+                downloading = true;
+                button.disabled = true;
+                const token = generation;
+                try {
+                  // Request from the click gesture, before network activity.
+                  if (
+                    (await directory.requestPermission({
+                      mode: "readwrite",
+                    })) !== "granted"
+                  )
+                    throw new Error(
+                      "Folder write access was denied. Try again and allow access.",
+                    );
+                  audiusStatus.textContent = `Downloading ${track.title}…`;
+                  const file = await downloadAudius(track, signal);
+                  if (token !== generation || signal.aborted)
+                    throw new Error("Library changed. Please download again.");
+                  try {
+                    await directory.getFileHandle(file.name);
+                    throw new Error("This track already exists in the folder.");
+                  } catch (error) {
+                    if (
+                      !(error instanceof DOMException) ||
+                      error.name !== "NotFoundError"
+                    )
+                      throw error;
+                  }
+                  const handle = await directory.getFileHandle(file.name, {
+                    create: true,
+                  });
+                  const writer = await handle.createWritable();
+                  try {
+                    await writer.write(file);
+                    await writer.close();
+                  } catch (error) {
+                    await writer.abort().catch(() => {});
+                    throw error;
+                  }
+                  await persist(
+                    { ...library, files: await scanMusicDirectory(directory) },
+                    token,
+                  );
+                  audiusStatus.textContent = `Saved ${track.title} to ${directory.name}.`;
+                } catch (error) {
+                  audiusStatus.textContent =
+                    error instanceof Error
+                      ? error.message
+                      : "Download failed. Please try again.";
+                } finally {
+                  downloading = false;
+                  button.disabled = false;
+                }
+              },
+              { signal },
+            );
+            row.append(title, button);
+            results.append(row);
+          }
+        } catch (error) {
+          if (!controller.signal.aborted)
+            audiusStatus.textContent =
+              error instanceof Error
+                ? error.message
+                : "Search failed. Please try again.";
+        }
+      },
+      { signal },
+    );
     const pickerWindow = window as typeof window & {
       showDirectoryPicker?: () => Promise<MusicDirectory>;
     };
