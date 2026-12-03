@@ -12,6 +12,8 @@ void main(){
  vec2 aspect=vec2(uResolution.x/uResolution.y,1.);
  vec2 p=(vUv-.5)*aspect;
  float r=length(p), a=atan(p.y,p.x), t=uTime*uSpeed;
+ // A cosine lookup joins both ends of the audio data continuously around the ring.
+ float angularAudio=.5+.5*cos(a);
  float bass=uBass*uReactivity, mid=uMid*uReactivity;
  float dt=clamp(uDelta,0.,.1);
  // Slowly changing vector fields stretch the previous frame into liquid trails.
@@ -37,9 +39,9 @@ void main(){
  float px=1./uResolution.y;
  float path, accent;
  if(uMode<.5){
-   float scope=wave(fract(a/(2.*PI)+.5))*uReactivity;
+   float scope=wave(angularAudio)*uReactivity;
    path=r-(.25+.065*sin(a*3.+t*.65)+scope*.085+bass*.09);
-   accent=exp(-abs(r-(.43+.04*sin(a*5.-t*.4)+fft(fract(a/(2.*PI)+.5))*.1*uReactivity))*90.)*.5;
+   accent=exp(-abs(r-(.43+.04*sin(a*5.-t*.4)+fft(angularAudio)*.1*uReactivity))*90.)*.5;
  }else if(uMode<1.5){
    float folded=abs(mod(a+PI/6.,PI/3.)-PI/6.);
    vec2 k=vec2(cos(folded),sin(folded))*r;
@@ -48,12 +50,12 @@ void main(){
  }else{
    float field=sin(p.x*7.+sin(p.y*5.+t*.4))+cos(p.y*8.-sin(p.x*4.-t*.3));
    path=(field-sin(t*.5)*.65)*.10;
-   accent=exp(-abs(r-(.23+wave(fract(a/(2.*PI)+.5))*.10*uReactivity+bass*.08))*85.)*.45;
+   accent=exp(-abs(r-(.23+wave(angularAudio)*.10*uReactivity+bass*.08))*85.)*.45;
  }
  float width=clamp(fwidth(path),px,px*4.);
  float line=1.-smoothstep(.001,.001+width*1.4,abs(path));
  float glow=exp(-abs(path)*55.)*.18;
- vec3 ink=palette(uHue+t*.025+r*.5+a*.08)*(line+glow);
+ vec3 ink=palette(uHue+t*.025+r*.5+sin(a)*.25)*(line+glow);
  ink+=palette(uHue+.4-r*.4+t*.018)*accent;
  ink*=uIntensity*(.45+uRms*uReactivity+uBeat*uReactivity*.15);
  vec3 color=previous*decay+ink*(1.-decay)*2.8;
