@@ -18,7 +18,7 @@ test("cold startup hides panels until the studio layout is ready", async ({
   }
   release();
   await expect(page.locator("#startup-status")).toBeHidden();
-  await expect(page.locator("#right-panels [data-scene]")).toHaveCount(38);
+  await expect(page.locator("#right-panels [data-scene]")).toHaveCount(41);
   await expect(page.locator("#left-panels #catalog")).toBeVisible();
   await expect(page.locator("footer")).toBeVisible();
 });

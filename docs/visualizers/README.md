@@ -40,3 +40,5 @@ Each guide explains a scene and all its options. See [Using VSXSuite](../using-v
 - [Vector lattice](lattice.md)
 - [Waterfall spectrogram](waterfall.md)
 - [Xenon blades](blades.md)
+
+- [Liquid mercury, Synthwave terrain, and Orbital swarm](wide-range.md)

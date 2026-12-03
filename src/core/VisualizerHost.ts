@@ -1,3 +1,4 @@
+import { WideRangeModule } from "../modules/WideRangeModules";
 import { MilkdropModule } from "../modules/MilkdropModules";
 import { CyclicAutomatonModule } from "../modules/CyclicAutomatonModule";
 import { GameOfLifeModule } from "../modules/GameOfLifeModule";
@@ -98,6 +99,9 @@ export class VisualizerHost {
     new FunctionStageModule(),
     new CyclicAutomatonModule(),
     new GameOfLifeModule(),
+    new WideRangeModule("liquid-mercury", "Liquid mercury", "liquid"),
+    new WideRangeModule("synthwave-terrain", "Synthwave terrain", "terrain"),
+    new WideRangeModule("orbital-swarm", "Orbital swarm", "particles"),
     new MilkdropModule("milkdrop-tunnel", "Milkdrop — Liquid tunnel", 0),
     new MilkdropModule("milkdrop-kaleidoscope", "Milkdrop — Mirror bloom", 1),
     new MilkdropModule("milkdrop-plasma", "Milkdrop — Plasma pool", 2),
