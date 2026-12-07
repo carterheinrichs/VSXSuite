@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("Mandelbrot renders detail with restrained, optional audio response", async ({
+test("Mandelbrot renders detail with strong, optional audio response", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -9,6 +9,10 @@ test("Mandelbrot renders detail with restrained, optional audio response", async
     if (message.type() === "error") errors.push(message.text());
   });
   await page.goto("/");
+  const thumbnail = page.locator('[data-scene="mandelbrot"] img');
+  await thumbnail.scrollIntoViewIfNeeded();
+  await expect(thumbnail).toHaveJSProperty("complete", true);
+  await expect(thumbnail).toHaveJSProperty("naturalWidth", 320);
   const results = await page.evaluate(async () => {
     // @ts-expect-error Vite browser import.
     const T = await import("/node_modules/three/build/three.module.js");
@@ -38,6 +42,7 @@ test("Mandelbrot renders detail with restrained, optional audio response", async
           bass: level,
           subBass: level,
           treble: level,
+          mid: level,
           rms: level,
           beat: level,
           kick: level > 0,
@@ -48,8 +53,8 @@ test("Mandelbrot renders detail with restrained, optional audio response", async
         renderer.readRenderTargetPixels(target, 0, 0, w, h, pixels);
         return pixels;
       };
-      const silent = render(0, 0.65),
-        active = render(0.9, 0.65),
+      const silent = render(0, 1),
+        active = render(0.9, 1),
         disabled = render(0.9, 0);
       let difference = 0,
         min = 255,
@@ -82,8 +87,8 @@ test("Mandelbrot renders detail with restrained, optional audio response", async
   for (const result of results) {
     expect(result.contrast).toBeGreaterThan(30);
     expect(result.lit).toBeGreaterThan(0.2);
-    expect(result.difference).toBeGreaterThan(1);
-    expect(result.difference).toBeLessThan(40);
+    expect(result.difference).toBeGreaterThan(15);
+    expect(result.difference).toBeLessThan(140);
     expect(result.disabledMatches).toBe(true);
   }
   expect(errors).toEqual([]);
