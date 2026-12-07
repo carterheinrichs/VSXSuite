@@ -12,12 +12,17 @@ vec3 ink(float x){
  float blend=.5+.5*sin(x+uHue*6.28318);
  return mix(teal,copper,blend);
 }
-void main(){
- vec2 p=(vUv-.5)*vec2(uResolution.x/uResolution.y,1.);
- // A curated coast near the main cardioid: bounded zoom avoids float precision loss.
- float journey=.5-.5*cos(uTime*.085);
- float scale=mix(2.8,.065,journey*journey);
- vec2 center=mix(vec2(-.55,0.),vec2(-.745,.186),journey);
+vec2 destination(float chapter){
+ float region=mod(chapter,3.);
+ if(region<1.)return vec2(-.7436439,.1318259);
+ if(region<2.)return vec2(-.101096,.956286);
+ return vec2(-1.25066,.02012);
+}
+vec3 coast(vec2 p,float chapter,float progress){
+ // Each chapter only moves inward. A new coastline opens inside the old one.
+ // Bounded depth keeps the detail stable on single-precision mobile GPUs.
+ float scale=3.2*exp(-6.*progress);
+ vec2 center=mix(vec2(-.55,0.),destination(chapter),1.-exp(-10.*progress));
  p=rot(.09*sin(uTime*.065)+uBody*.18+uPulse*.12)*p;
  p*=scale*exp(-uBreath*.65-uPulse*.2);
  p+=scale*.045*uBody*vec2(sin(p.y/scale*7.+uTime),cos(p.x/scale*6.-uTime));
@@ -46,6 +51,22 @@ void main(){
  vec3 interior=vec3(.006,.014,.025)+vec3(.025,.12,.14)*ribbon*.38;
  vec3 col=mix(interior,exterior,escaped);
  col*=uIntensity*(.85+uEnergy*.7+uPulse*.35);
+ return col;
+}
+void main(){
+ vec2 p=(vUv-.5)*vec2(uResolution.x/uResolution.y,1.);
+ float journey=uTime/22.;
+ float chapter=floor(journey), progress=fract(journey);
+ vec3 col=coast(p,chapter,progress);
+ // The next full Mandelbrot grows out of the current detail as a soft portal.
+ // At the chapter boundary it exactly matches the next camera's opening frame.
+ float reveal=smoothstep(.72,1.,progress);
+ if(reveal>0.){
+  float radius=mix(.001,length(vec2(uResolution.x/uResolution.y,1.))*.7,reveal);
+  vec3 nested=coast(p/max(reveal,.001),chapter+1.,0.);
+  float edge=1.-smoothstep(radius*.78,radius,length(p));
+  col=mix(col,nested,edge* smoothstep(0.,.12,reveal));
+ }
  col*=1.-.22*smoothstep(.25,.9,length(vUv-.5));
  gl_FragColor=vec4(col,1.);
 }`;

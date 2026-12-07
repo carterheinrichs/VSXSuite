@@ -76,6 +76,30 @@ test("Mandelbrot renders detail with strong, optional audio response", async ({
           (v: number, i: number) => v === silent[i],
         ),
       });
+      // Exercise the deep zoom, nested reveal, and chapter boundary on the GPU.
+      scene.reset();
+      scene.params.speed = 1;
+      scene.params.reactivity = 0;
+      const frame = audio.update(0, 0);
+      const chapters: string[] = [];
+      for (let i = 0; i <= 450; i++) {
+        scene.update(frame, i / 10, 0.1);
+        if ([120, 180, 215, 220, 340, 440].includes(i)) {
+          scene.render(renderer, target, read);
+          const pixels = new Uint8Array(w * h * 4);
+          renderer.readRenderTargetPixels(target, 0, 0, w, h, pixels);
+          if (
+            !pixels.some(
+              (value: number, index: number) => index % 4 !== 3 && value > 30,
+            )
+          )
+            throw new Error(`Blank recursive chapter at ${i}`);
+          chapters.push(Array.from(pixels).join(","));
+        }
+      }
+      if (new Set(chapters).size !== chapters.length)
+        throw new Error("Recursive camera stalled");
+      scene.params.speed = 0;
       target.dispose();
       read.dispose();
     }
