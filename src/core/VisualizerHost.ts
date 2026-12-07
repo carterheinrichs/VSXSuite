@@ -12,6 +12,7 @@ import { HubbleNebulaModule } from "../modules/HubbleNebulaModule";
 import { HumanHeartModule } from "../modules/HumanHeartModule";
 import { FireplaceModule } from "../modules/FireplaceModule";
 import { RecursiveChromeModule } from "../modules/RecursiveChromeModule";
+import { MandelbrotModule } from "../modules/MandelbrotModule";
 import { EvolvingAtmosphereModule } from "../modules/EvolvingAtmosphereModule";
 import * as T from "three";
 import { AudioEngine } from "../audio/AudioEngine";
@@ -108,6 +109,7 @@ export class VisualizerHost {
     new MilkdropModule("milkdrop-tunnel", "Milkdrop — Liquid tunnel", 0),
     new MilkdropModule("milkdrop-kaleidoscope", "Milkdrop — Mirror bloom", 1),
     new MilkdropModule("milkdrop-plasma", "Milkdrop — Plasma pool", 2),
+    new MandelbrotModule(),
   ];
   readonly logoOverlay = new BrandOverlay("logo");
   readonly textOverlay = new BrandOverlay(
