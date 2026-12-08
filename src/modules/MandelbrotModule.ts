@@ -10,6 +10,10 @@ uniform float uIntensity,uHue,uDetail,uBreath,uShimmer,uEnergy,uPulse,uBody;
 vec3 ink(float x){
  return .04+.86*pow(.5+.5*cos(x+uHue*6.28318+vec3(0.,2.1,4.2)),vec3(1.35));
 }
+// Stable per-level randomness keeps playback and exported video identical.
+float orientation(float level){
+ return (fract(sin(level*127.1+31.7)*43758.5453)-.5)*6.28318;
+}
 vec3 coast(vec2 c,float chapter){
  vec2 z=vec2(0.);
 
@@ -47,14 +51,19 @@ void main(){
  float journey=uTime/22.;
  float chapter=floor(journey), progress=fract(journey);
  float scale=3.2*pow(ratio,progress)*exp(-uBreath*.25-uPulse*.08);
- p=rot(uBody*.07+uPulse*.035)*p;
+ // A slow spiral lens twists the approach without snapping at level boundaries.
+ float twirl=.24*sin(uTime*.19)+.16*log(1.+length(p)*4.);
+ p=rot(orientation(chapter)+twirl+uBody*.07+uPulse*.035)*p;
  vec2 c=vec2(-.5,0.)+p*scale;
  // Resolve the deepest visible copy, keeping coordinates in a stable range.
  // Every level has its own palette, including the miniature visible in its parent.
  float level=chapter;
  for(int i=0;i<5;i++){
   if(length(c-vec2(-.5,0.))>.075)break;
-  c=vec2(-.5,0.)+(c-vec2(-.5,0.))/ratio;
+  // Relative rotations make the child already appear at its next orientation.
+  // When it fills the screen, rebasing the chapter preserves that exact view.
+  float turn=orientation(level+1.)-orientation(level);
+  c=vec2(-.5,0.)+rot(turn)*(c-vec2(-.5,0.))/ratio;
   level+=1.;
  }
  vec3 col=coast(c,level);
