@@ -8,25 +8,11 @@ const fragment =
   `
 uniform float uIntensity,uHue,uDetail,uBreath,uShimmer,uEnergy,uPulse,uBody;
 vec3 ink(float x){
- vec3 teal=vec3(.035,.38,.43), copper=vec3(.95,.32,.12);
- float blend=.5+.5*sin(x+uHue*6.28318);
- return mix(teal,copper,blend);
+ return .04+.86*pow(.5+.5*cos(x+uHue*6.28318+vec3(0.,2.1,4.2)),vec3(1.35));
 }
-vec2 destination(float chapter){
- float region=mod(chapter,3.);
- if(region<1.)return vec2(-.7436439,.1318259);
- if(region<2.)return vec2(-.101096,.956286);
- return vec2(-1.25066,.02012);
-}
-vec3 coast(vec2 p,float chapter,float progress){
- // Each chapter only moves inward. A new coastline opens inside the old one.
- // Bounded depth keeps the detail stable on single-precision mobile GPUs.
- float scale=3.2*exp(-6.*progress);
- vec2 center=mix(vec2(-.55,0.),destination(chapter),1.-exp(-10.*progress));
- p=rot(.09*sin(uTime*.065)+uBody*.18+uPulse*.12)*p;
- p*=scale*exp(-uBreath*.65-uPulse*.2);
- p+=scale*.045*uBody*vec2(sin(p.y/scale*7.+uTime),cos(p.x/scale*6.-uTime));
- vec2 c=center+p, z=vec2(0.);
+vec3 coast(vec2 c,float chapter){
+ vec2 z=vec2(0.);
+
  float trap=10., smoothIter=0., escaped=0.;
  for(int i=0;i<180;i++){
   if(float(i)>=uDetail)break;
@@ -44,7 +30,7 @@ vec3 coast(vec2 p,float chapter,float progress){
  // Filter fine contour lines rather than letting deep detail sparkle.
  fine=mix(.5,fine,exp(-fwidth(smoothIter)*1.7));
  float ribbon=exp(-trap*18.);
- vec3 exterior=ink(contour*.27+uBody*.8+uShimmer*.35)*(.19+bands*.65+fine*.13);
+ vec3 exterior=ink(contour*.27+uBody*.5+uShimmer*.25+chapter*2.399963)*(.19+bands*.65+fine*.13);
  exterior+=vec3(.28,.8,.79)*ribbon*(.12+uShimmer*1.8+uPulse*.5);
  float crest=pow(bands,8.);
  exterior+=vec3(1.,.65,.32)*crest*(.09+uBreath*.8+uPulse*1.2);
@@ -55,18 +41,23 @@ vec3 coast(vec2 p,float chapter,float progress){
 }
 void main(){
  vec2 p=(vUv-.5)*vec2(uResolution.x/uResolution.y,1.);
+ // Affine self-embedding: the small copy is already inside the parent.
+ // Zooming by one nesting ratio makes that copy exactly the new parent.
+ const float ratio=.035;
  float journey=uTime/22.;
  float chapter=floor(journey), progress=fract(journey);
- vec3 col=coast(p,chapter,progress);
- // The next full Mandelbrot grows out of the current detail as a soft portal.
- // At the chapter boundary it exactly matches the next camera's opening frame.
- float reveal=smoothstep(.72,1.,progress);
- if(reveal>0.){
-  float radius=mix(.001,length(vec2(uResolution.x/uResolution.y,1.))*.7,reveal);
-  vec3 nested=coast(p/max(reveal,.001),chapter+1.,0.);
-  float edge=1.-smoothstep(radius*.78,radius,length(p));
-  col=mix(col,nested,edge* smoothstep(0.,.12,reveal));
+ float scale=3.2*pow(ratio,progress)*exp(-uBreath*.25-uPulse*.08);
+ p=rot(uBody*.07+uPulse*.035)*p;
+ vec2 c=vec2(-.5,0.)+p*scale;
+ // Resolve the deepest visible copy, keeping coordinates in a stable range.
+ // Every level has its own palette, including the miniature visible in its parent.
+ float level=chapter;
+ for(int i=0;i<5;i++){
+  if(length(c-vec2(-.5,0.))>.075)break;
+  c=vec2(-.5,0.)+(c-vec2(-.5,0.))/ratio;
+  level+=1.;
  }
+ vec3 col=coast(c,level);
  col*=1.-.22*smoothstep(.25,.9,length(vUv-.5));
  gl_FragColor=vec4(col,1.);
 }`;
@@ -78,7 +69,7 @@ export class MandelbrotModule extends ShaderModule {
     speed: 0.65,
     intensity: 1.2,
     hue: 0,
-    reactivity: 1,
+    reactivity: 0.7,
     detail: 150,
   };
   controls = {
