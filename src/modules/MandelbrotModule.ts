@@ -82,7 +82,7 @@ export class MandelbrotModule extends ShaderModule {
     detail: 150,
   };
   controls = {
-    speed: { min: 0, max: 2, step: 0.01 },
+    speed: { min: 0, max: 12, step: 0.01 },
     reactivity: { min: 0, max: 1, step: 0.01 },
     detail: { min: 80, max: 180, step: 1 },
   };
