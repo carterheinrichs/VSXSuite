@@ -458,14 +458,33 @@ export class ViszSuiteUI {
         this.resetExportState();
       });
     });
-    sources.addButton({ title: "WMXM" }).on("click", () => {
-      void this.run(async () => {
-        await audio.radio("https://wmxm.streamguys1.com/live", "WMXM");
-        this.activeTrackId = "";
-        this.renderCatalog();
-        this.resetExportState();
+    const liveStations = [
+      ["WMXM", "https://wmxm.streamguys1.com/live"],
+      ["SomaFM · Groove Salad", "https://ice2.somafm.com/groovesalad-128-mp3"],
+      ["SomaFM · Drone Zone", "https://ice2.somafm.com/dronezone-128-mp3"],
+      ["SomaFM · DEF CON Radio", "https://ice2.somafm.com/defcon-128-mp3"],
+      ["SomaFM · Indie Pop Rocks!", "https://ice2.somafm.com/indiepop-128-mp3"],
+      ["SomaFM · n5MD", "https://ice5.somafm.com/n5md-128-aac"],
+      ["Dance Wave! · Ogg", "https://dancewave.online/dance.ogg"],
+      ["Dance Wave! · MP3", "https://dancewave.online/dance.mp3"],
+      ["PowerHitz · Hot 108 Jamz", "https://live.powerhitz.com/hot108"],
+      [
+        "PowerHitz · Pure Classic Rock",
+        "https://live.powerhitz.com/pureclassicrock",
+      ],
+      ["PowerHitz · Wild 99", "https://live.powerhitz.com/wild"],
+      ["PowerHitz · Smoov", "https://live.powerhitz.com/smoothjazz"],
+    ];
+    for (const [name, url] of liveStations) {
+      sources.addButton({ title: name }).on("click", () => {
+        void this.run(async () => {
+          await audio.radio(url, name);
+          this.activeTrackId = "";
+          this.renderCatalog();
+          this.resetExportState();
+        });
       });
-    });
+    }
     sources.addButton({ title: "Microphone" }).on("click", () => {
       void this.run(async () => {
         await audio.input();
