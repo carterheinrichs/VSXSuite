@@ -465,8 +465,7 @@ export class ViszSuiteUI {
       ["SomaFM · DEF CON Radio", "https://ice2.somafm.com/defcon-128-mp3"],
       ["SomaFM · Indie Pop Rocks!", "https://ice2.somafm.com/indiepop-128-mp3"],
       ["SomaFM · n5MD", "https://ice5.somafm.com/n5md-128-aac"],
-      ["Dance Wave! · Ogg", "https://dancewave.online/dance.ogg"],
-      ["Dance Wave! · MP3", "https://dancewave.online/dance.mp3"],
+      ["Dance Wave!", "https://dancewave.online/dance.mp3"],
       ["PowerHitz · Hot 108 Jamz", "https://live.powerhitz.com/hot108"],
       [
         "PowerHitz · Pure Classic Rock",
