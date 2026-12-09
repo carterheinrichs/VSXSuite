@@ -12,7 +12,7 @@ function follow(
   return current + (target - current) * (target > current ? attack : release);
 }
 export type AudioSourceKind =
-  "none" | "file" | "catalog" | "synth" | "mic" | "system";
+  "none" | "file" | "catalog" | "synth" | "mic" | "system" | "radio";
 export type AudioTransportState =
   "idle" | "connecting" | "playing" | "paused" | "live" | "stopped";
 
@@ -72,8 +72,12 @@ export class AudioEngine {
     )
       this.output.gain.value = this.outputVolume;
   }
-  private source: AudioBufferSourceNode | MediaStreamAudioSourceNode | null =
-    null;
+  private source:
+    | AudioBufferSourceNode
+    | MediaStreamAudioSourceNode
+    | MediaElementAudioSourceNode
+    | null = null;
+  private radioElement: HTMLAudioElement | null = null;
   private stream: MediaStream | null = null;
   private armed = true;
   private average = 0.1;
@@ -115,7 +119,11 @@ export class AudioEngine {
   }
   get transportState(): AudioTransportState {
     if (!this.hasSource) return this.hasEverLoaded ? "stopped" : "idle";
-    if (this.sourceKind === "mic" || this.sourceKind === "system") {
+    if (
+      this.sourceKind === "mic" ||
+      this.sourceKind === "system" ||
+      this.sourceKind === "radio"
+    ) {
       return this.context?.state === "running" ? "live" : "paused";
     }
     return this.playing ? "playing" : "paused";
@@ -161,8 +169,13 @@ export class AudioEngine {
       await this.synth();
       return;
     }
-    if (this.playing) await this.context!.suspend();
-    else await this.context!.resume();
+    if (this.playing) {
+      this.radioElement?.pause();
+      await this.context!.suspend();
+    } else {
+      await this.context!.resume();
+      await this.radioElement?.play();
+    }
     this.onStateChange?.();
   }
   seek(seconds: number) {
@@ -224,6 +237,14 @@ export class AudioEngine {
   }
   private releaseActiveSource() {
     this.resetAnalysis();
+    if (this.radioElement) {
+      this.radioElement.onerror = null;
+      this.radioElement.onended = null;
+      this.radioElement.pause();
+      this.radioElement.removeAttribute("src");
+      this.radioElement.load();
+      this.radioElement = null;
+    }
     if (this.source) {
       if (this.source instanceof AudioBufferSourceNode) {
         this.source.onended = null;
@@ -330,6 +351,39 @@ export class AudioEngine {
     this.sourceKind = "catalog";
     this.sourceName = name;
     this.fileLoaded = true;
+    this.onStateChange?.();
+  }
+  async radio(url: string, name: string) {
+    const token = ++this.generation;
+    await this.ready();
+    if (token !== this.generation) return;
+    this.releaseActiveSource();
+    const element = new Audio();
+    element.crossOrigin = "anonymous";
+    element.src = url;
+    this.radioElement = element;
+    this.source = this.context!.createMediaElementSource(element);
+    this.source.connect(this.analyser!);
+    this.output!.gain.value = this.outputVolume;
+    this.fileLoaded = false;
+    this.hasEverLoaded = true;
+    this.sourceKind = "radio";
+    this.sourceName = name;
+    this.startedAt = this.context!.currentTime;
+    try {
+      await element.play();
+    } catch (error) {
+      if (token !== this.generation) return;
+      this.stop();
+      throw new Error(
+        `Unable to play ${name}. The live stream may be unavailable.`,
+        { cause: error },
+      );
+    }
+    if (token !== this.generation) return;
+    element.onerror = element.onended = () => {
+      if (this.radioElement === element) this.stop();
+    };
     this.onStateChange?.();
   }
   async input(system = false) {
