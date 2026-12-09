@@ -458,6 +458,14 @@ export class ViszSuiteUI {
         this.resetExportState();
       });
     });
+    sources.addButton({ title: "WMXM" }).on("click", () => {
+      void this.run(async () => {
+        await audio.radio("https://wmxm.streamguys1.com/live", "WMXM");
+        this.activeTrackId = "";
+        this.renderCatalog();
+        this.resetExportState();
+      });
+    });
     sources.addButton({ title: "Microphone" }).on("click", () => {
       void this.run(async () => {
         await audio.input();

@@ -537,3 +537,70 @@ test("playback mode updates native looping and preserves the wrapped song clock"
     globalThis.AudioBufferSourceNode = previousSourceClass;
   }
 });
+
+test("radio uses live analysis and releases its stream on stop", async () => {
+  const previousAudio = globalThis.Audio;
+  const previousSource = globalThis.AudioBufferSourceNode;
+  globalThis.AudioBufferSourceNode = class {};
+  let element;
+  globalThis.Audio = class {
+    constructor() {
+      element = this;
+    }
+    async play() {
+      this.paused = false;
+    }
+    pause() {
+      this.paused = true;
+    }
+    removeAttribute(name) {
+      delete this[name];
+    }
+    load() {
+      this.released = true;
+    }
+  };
+  try {
+    const engine = new AudioEngine();
+    let disconnected = false;
+    engine.context = {
+      state: "running",
+      currentTime: 0,
+      async resume() {
+        this.state = "running";
+      },
+      async suspend() {
+        this.state = "suspended";
+      },
+      createMediaElementSource: () => ({
+        connect() {},
+        disconnect() {
+          disconnected = true;
+        },
+      }),
+    };
+    engine.output = { gain: { value: 0 } };
+    await engine.radio("https://wmxm.streamguys1.com/live", "WMXM");
+    assert.equal(element.crossOrigin, "anonymous");
+    assert.equal(engine.transportState, "live");
+    assert.equal(engine.nowPlayingText, "WMXM");
+    assert.equal(engine.duration, 0);
+    assert.equal(engine.fileLoaded, false);
+    engine.volume = 0.3;
+    assert.equal(engine.output.gain.value, 0.3);
+    await engine.togglePlayback();
+    assert.equal(engine.transportState, "paused");
+    assert.equal(element.paused, true);
+    await engine.togglePlayback();
+    assert.equal(engine.transportState, "live");
+    assert.equal(element.paused, false);
+    engine.stop();
+    assert.equal(element.released, true);
+    assert.equal(element.src, undefined);
+    assert.equal(disconnected, true);
+    assert.equal(engine.transportState, "stopped");
+  } finally {
+    globalThis.Audio = previousAudio;
+    globalThis.AudioBufferSourceNode = previousSource;
+  }
+});
