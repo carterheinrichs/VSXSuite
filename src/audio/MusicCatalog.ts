@@ -21,7 +21,10 @@ export function parseCatalogTrack(
   } catch {
     /* keep rawName if not URI-encoded */
   }
-  const displayName = filename.replace(/\.[^/.]+$/, "").trim();
+  const displayName = filename
+    .replace(/\.[^/.]+$/, "")
+    .replace(/\s*\[Audius-[a-z0-9_-]+\]$/i, "")
+    .trim();
   const separator = displayName.indexOf(" - ");
   const name =
     separator >= 0 ? displayName.slice(0, separator).trim() : displayName;
